@@ -28,7 +28,7 @@
 <main id="top">
 <section class="hero">
   <div class="heroInner">
-    <div class="heroCopy reveal">
+    <div class="heroCopy">
       <p class="eyebrow">Sleep Heaven Canada</p>
       <h1>Calm rooms begin with better sleep</h1>
       <p class="heroLead">Mattresses, bed frames, box springs and furniture with clear CAD prices. Free GTA delivery today from 6PM to 10PM.</p>
@@ -42,7 +42,7 @@
         <span>Canada wide shipping</span>
       </div>
     </div>
-    <div class="heroShowcase reveal" id="heroShowcase" aria-label="Featured Sleep Heaven products">
+    <div class="heroShowcase" id="heroShowcase" aria-label="Featured Sleep Heaven products">
       <div class="heroStage" id="heroStage">
         <img id="heroImage" alt="Queen Size Mattress" decoding="async">
         <div class="heroDelivery">
@@ -57,12 +57,19 @@
       </div>
       <div class="heroControls">
         <button class="carouselButton" id="heroPrev" type="button">Previous</button>
-        <div class="heroDots" id="heroDots" aria-label="Featured product choices"></div>
+        <div class="heroDots heroThumbs" id="heroDots" aria-label="Featured product thumbnails"></div>
         <button class="carouselButton" id="heroNext" type="button">Next</button>
       </div>
     </div>
   </div>
 </section>
+
+<div class="marquee" aria-label="Sleep Heaven service highlights">
+  <div class="marqueeTrack" id="marqueeTrack">
+    <div class="marqueeGroup"><span>Free GTA delivery today</span><span>Brand new mattresses</span><span>Canada wide shipping</span><span>Order on WhatsApp</span><span>Clear CAD prices</span></div>
+    <div class="marqueeGroup" aria-hidden="true"><span>Free GTA delivery today</span><span>Brand new mattresses</span><span>Canada wide shipping</span><span>Order on WhatsApp</span><span>Clear CAD prices</span></div>
+  </div>
+</div>
 
 <section class="trust reveal" aria-label="Delivery and product information">
   <div><strong>Free GTA delivery</strong><span>Same day service</span></div>
@@ -122,6 +129,16 @@
   <div class="popularRow" id="popularRow"></div>
 </section>
 
+<section class="statement" id="statement">
+  <img id="statementImage" alt="A calm bedroom with a made bed" loading="lazy" decoding="async">
+  <div class="statementOverlay reveal">
+    <p class="eyebrow">Sleep Heaven</p>
+    <h2>Rest is where every good day begins</h2>
+    <p>A better mattress, a steady frame, and a calm room. Sleep Heaven helps Canadian homes sleep well night after night.</p>
+    <a class="primary" href="#mattresses">Shop mattresses</a>
+  </div>
+</section>
+
 <section class="section" id="products">
   <div class="sectionHead reveal">
     <div>
@@ -169,11 +186,11 @@
       <h2>Rooms that help you unwind</h2>
       <p class="sectionIntro">Sleep Heaven sells mattresses, bed frames, box springs and furniture across Canada. Every item is brand new, with clear per piece CAD pricing on priced products.</p>
       <p class="philosophyLine">Choose comfort with care. Sleep well night after night.</p>
-      <div class="whyList trustCards">
-        <div><strong>Delivery</strong><span>GTA delivery is free today from 6PM to 10PM. Outside the GTA, delivery charges may apply and are confirmed after the order.</span></div>
-        <div><strong>Brand new items</strong><span>Products are sold brand new, with clear product entries and size choices where listed.</span></div>
-        <div><strong>Canada wide shipping</strong><span>Shipping is available across Canada, with delivery details confirmed after the order.</span></div>
-        <div><strong>Order confirmation</strong><span>After you tap send in WhatsApp, Sleep Heaven contacts you to confirm your order and delivery slot.</span></div>
+      <div class="whyList trustCards" id="promiseCards">
+        <button class="promiseCard" type="button" data-promise-index="0"><strong>Delivery</strong><span>GTA delivery is free today from 6PM to 10PM. Outside the GTA, delivery charges may apply and are confirmed after the order.</span><span class="promiseHint">Tap to view</span></button>
+        <button class="promiseCard" type="button" data-promise-index="1"><strong>Brand new items</strong><span>Products are sold brand new, with clear product entries and size choices where listed.</span><span class="promiseHint">Tap to view</span></button>
+        <button class="promiseCard" type="button" data-promise-index="2"><strong>Canada wide shipping</strong><span>Shipping is available across Canada, with delivery details confirmed after the order.</span><span class="promiseHint">Tap to view</span></button>
+        <button class="promiseCard" type="button" data-promise-index="3"><strong>Order confirmation</strong><span>After you tap send in WhatsApp, Sleep Heaven contacts you to confirm your order and delivery slot.</span><span class="promiseHint">Tap to view</span></button>
       </div>
     </div>
   </div>
@@ -244,6 +261,24 @@
   </div>
 </div>
 
+<div class="modalBack" id="promiseModal">
+  <div class="modal promiseModal" role="dialog" aria-modal="true" aria-labelledby="promiseTitle">
+    <div class="drawerHead"><h2 id="promiseTitle">Sleep Heaven service</h2><button class="closeButton" type="button" data-close-modal aria-label="Close service view">×</button></div>
+    <div class="promiseStage">
+      <img id="promiseImage" alt="Sleep Heaven product" decoding="async">
+      <div class="promiseText">
+        <strong id="promiseHeading"></strong>
+        <p id="promiseBody"></p>
+      </div>
+    </div>
+    <div class="promiseControls">
+      <button class="carouselButton darkCarouselButton" id="promisePrev" type="button">Previous</button>
+      <span id="promiseCounter" aria-live="polite"></span>
+      <button class="carouselButton darkCarouselButton" id="promiseNext" type="button">Next</button>
+    </div>
+  </div>
+</div>
+
 <div class="modalBack" id="leadModal">
   <div class="modal leadModal" role="dialog" aria-modal="true" aria-labelledby="leadTitle">
     <div class="drawerHead"><h2 id="leadTitle">Welcome to Sleep Heaven</h2><button class="closeButton" type="button" id="leadClose" aria-label="Close welcome form">×</button></div>
@@ -283,7 +318,7 @@
 
 <footer class="footer">
   <p class="philosophy">Choose comfort with care. Sleep well night after night.</p>
-  <div class="footerWordmark">SLEEP HEAVEN</div>
+  <div class="footerWordmark reveal" id="footerWordmark">SLEEP HEAVEN</div>
   <p>Premium bedding and furniture in Canada.</p>
   <p>Free GTA delivery today from 6PM to 10PM. Shipping across Canada.</p>
   <p>Instagram @sleephaven.ca</p>
