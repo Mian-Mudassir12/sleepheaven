@@ -792,6 +792,49 @@
       });
     }
 
+    /* ═══════════════════════════════════════════════
+       PHASE 4 — Section heading reveals + mobile hero cycle
+    ═══════════════════════════════════════════════ */
+    if (!reduced) {
+      /* All condensed section headings slide up on enter */
+      document.querySelectorAll('.sectionCondensed').forEach(function (el) {
+        gsap.set(el, { opacity: 0, y: 30 });
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 85%',
+          onEnter: function () {
+            gsap.to(el, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' });
+          },
+          once: true
+        });
+      });
+
+      /* Smaller items: why list, info boxes */
+      document.querySelectorAll('.whyList div, .infoBox').forEach(function (el) {
+        gsap.set(el, { opacity: 0, y: 20 });
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 88%',
+          onEnter: function () {
+            gsap.to(el, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' });
+          },
+          once: true
+        });
+      });
+    }
+
+    /* Hero product auto-cycles on mobile (no thumb rail visible) */
+    if (featuredProducts.length > 1) {
+      var isMobile = window.matchMedia('(max-width: 768px)').matches;
+      if (isMobile) {
+        var cycleIdx = 0;
+        setInterval(function () {
+          cycleIdx = (cycleIdx + 1) % featuredProducts.length;
+          setHeroProduct(cycleIdx, true);
+        }, 4000);
+      }
+    }
+
   }); // end waitForLibs
 
 })();

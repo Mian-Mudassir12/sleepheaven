@@ -1105,58 +1105,185 @@ details ul { padding-left: 18px; margin: 8px 0; }
   .heroProductWrap { right: 0; width: 320px; }
   .heroProductImg { height: 380px; }
   .mostLovedCards { grid-template-columns: repeat(2,1fr); }
-  .lovedCard:nth-child(3) { display: none; }
+  .lovedCard:nth-child(3) { display: block; transform: none; }
   .arrivalsSection, .mostLovedSection, .siteFooter { padding-left: 40px; padding-right: 40px; }
   .section { padding-left: 40px; padding-right: 40px; }
+}
+@media (max-width: 900px) {
+  .mostLovedCards { grid-template-columns: 1fr 1fr; }
+  .lovedCard:nth-child(2) { transform: none; }
+  .lovedCard:nth-child(3) { transform: none; display: block; }
+  .grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .whyGrid { grid-template-columns: 1fr; }
+  .infoGrid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 768px) {
   .siteHeader { padding: 0 20px; }
   .headerInner { height: 60px; gap: 16px; }
   .headerNav { display: none; }
   .logoName { font-size: 15px; }
-  .heroGreen { padding: 90px 24px 100px; }
+  /* Hero stacks on mobile */
+  .heroGreen { padding: 80px 24px 180px; min-height: auto; }
   .heroHeadline { font-size: clamp(64px, 18vw, 100px); }
-  .heroProductWrap { width: 260px; right: -10px; }
-  .heroProductImg { height: 300px; }
-  .arrivalsSection, .mostLovedSection, .siteFooter { padding-left: 24px; padding-right: 24px; }
-  .section { padding: 48px 24px; }
+  .heroProductWrap {
+    width: 220px; right: 50%; bottom: 0;
+    transform: translateX(50%);
+  }
+  .heroProductImg { height: 280px; }
+  .heroContent { max-width: 100%; }
+  .heroParagraph { font-size: 15px; }
+  /* Arrivals on mobile: native horizontal scroll */
+  .arrivalsSection, .mostLovedSection, .siteFooter { padding-left: 20px; padding-right: 20px; }
+  .arrivalsSection { padding-top: 60px; padding-bottom: 40px; }
   .arrivalsSectionHead { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .mostLovedSection { padding-top: 60px; padding-bottom: 60px; }
   .mostLovedHead { flex-direction: column; align-items: flex-start; gap: 16px; }
-  .mostLovedCards { grid-template-columns: 1fr; }
-  .lovedCard:nth-child(2), .lovedCard:nth-child(3) { transform: none; display: block; }
-  .grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .whyGrid { grid-template-columns: 1fr; }
+  .mostLovedCards { grid-template-columns: 1fr; gap: 16px; }
+  .lovedCard:nth-child(2), .lovedCard:nth-child(3) { transform: none; }
+  .section { padding: 48px 20px; }
+  .sectionHead { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .grid { grid-template-columns: 1fr; }
   .infoGrid { grid-template-columns: 1fr; }
   .contactBox { flex-direction: column; align-items: flex-start; }
+  /* Footer */
   .footerTop { flex-direction: column; gap: 20px; }
   .footerNav { align-items: flex-start; }
-  .statementImg { width: 90%; height: 70%; }
-  .stLine { font-size: clamp(48px,14vw, 80px); }
-  .ctaCard { padding: 32px 24px; }
+  .footerWordmark { font-size: clamp(48px, 14vw, 100px); }
+  /* CTA */
+  .ctaCard { padding: 32px 24px; margin: 0 20px; max-width: 100%; }
+  .ctaHeading { font-size: clamp(40px, 12vw, 64px); }
+  /* Testimonials */
+  .testimonialSection { padding: 60px 20px; }
+  .testimonialCards { gap: 10px; }
+  .tCard { min-width: 220px; max-width: 260px; }
+  .tCard:nth-child(1) { transform: rotate(-1.5deg); }
+  .tCard:nth-child(2) { transform: rotate(0.8deg); }
+  .tCard:nth-child(3) { transform: rotate(-1deg); }
+  /* Modal / form */
   .formGrid { grid-template-columns: 1fr; }
-  .testimonialCards { gap: 12px; }
-  .tCard { min-width: 240px; }
-  .carouselQuote { font-size: clamp(22px, 5vw, 36px); }
 }
 @media (max-width: 480px) {
   .heroHeadline { font-size: clamp(52px, 18vw, 76px); }
-  .heroProductWrap { width: 220px; bottom: 60px; }
-  .heroProductImg { height: 240px; }
-  .grid { grid-template-columns: 1fr; }
+  .heroProductWrap { width: 180px; bottom: 20px; }
+  .heroProductImg { height: 220px; }
+  .heroBtnLabel, .heroBtnArrow { padding: 12px 14px; }
   .cardActions .addButton, .cardActions .offerButton { flex: 1; }
+  .arrivalCard { flex: 0 0 220px; }
+  .carouselSlide { padding: 0 20px; }
+  .carouselQuote { font-size: clamp(20px, 6vw, 32px); }
+}
+/* Wider screens — cap hero product and show cream strip nicely */
+@media (min-width: 1400px) {
+  .heroProductWrap { width: 480px; right: -80px; }
+  .heroProductImg { height: 580px; }
 }
 
 /* ════════════════════════════════════════════════
-   REDUCED MOTION
+   PHASE 4 POLISH — accessibility, images, details
 ════════════════════════════════════════════════ */
+
+/* Visible focus rings for keyboard users */
+.heroThumb:focus-visible,
+.arrivalAddBtn:focus-visible,
+.lovedCard:focus-visible,
+.tCard:focus-visible {
+  outline: 3px solid var(--terra);
+  outline-offset: 3px;
+}
+
+/* Image lazy loading placeholder */
+img[loading="lazy"] {
+  background-color: var(--cream-dark);
+}
+
+/* Arrivals track on mobile: native scroll, no grab cursor */
+@media (max-width: 768px) {
+  .arrivalsTrack {
+    cursor: default;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .arrivalsTrack::-webkit-scrollbar { display: none; }
+  .arrivalCard { scroll-snap-align: start; flex: 0 0 240px; }
+}
+
+/* Mobile header: show a hamburger hint / compact nav */
+@media (max-width: 768px) {
+  .headerActions { gap: 4px; }
+  /* Inject a small mobile menu indicator */
+  .headerLogo .logoMark { width: 30px; height: 30px; font-size: 13px; }
+}
+
+/* CTA section z-index above statement */
+.ctaSection { z-index: 20; }
+
+/* Smooth image transition on hero product switch */
+.heroProductImg {
+  transition: opacity 0.2s ease;
+}
+
+/* Most loved cards — mobile single column swipe */
+@media (max-width: 600px) {
+  .mostLovedCards {
+    display: flex;
+    overflow-x: auto;
+    gap: 16px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 8px;
+  }
+  .mostLovedCards::-webkit-scrollbar { display: none; }
+  .lovedCard {
+    flex: 0 0 72vw;
+    scroll-snap-align: start;
+    transform: none !important;
+  }
+}
+
+/* Testimonials — mobile scroll */
+@media (max-width: 600px) {
+  .testimonialCards {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 8px;
+    justify-content: flex-start;
+  }
+  .testimonialCards::-webkit-scrollbar { display: none; }
+  .tCard {
+    flex: 0 0 72vw;
+    scroll-snap-align: start;
+    transform: none !important;
+  }
+}
+
+/* Skip link improved visibility */
+.skipLink:focus {
+  top: 12px;
+  outline: 3px solid var(--terra);
+  outline-offset: 2px;
+}
+
+/* Print: hide motion elements */
+@media print {
+  .cursor, .cursorRing, .flyDot, .helpButton, .helpPanel,
+  .heroMarqueeWrap, .statementSection, .siteHeader { display: none !important; }
+  .heroGreen { background: #fff !important; color: #000 !important; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .drawer { transition: none; }
   .heroMarquee { animation: none; }
-  .heroLine2 { letter-spacing: 0; opacity: 1; }
-  .heroProductWrap { opacity: 1; transform: none; }
-  .heroCream { transform: none; }
-  .arrivalImg { transform: none; }
-  .lovedCard:nth-child(2), .lovedCard:nth-child(3) { transform: none; }
+  .heroLine2 { letter-spacing: 0 !important; opacity: 1 !important; }
+  .heroProductWrap { opacity: 1 !important; transform: none !important; }
+  .heroCream { transform: none !important; }
+  .arrivalImg { transform: none !important; }
+  .lovedCard, .lovedCard:nth-child(2), .lovedCard:nth-child(3) { transform: none !important; }
+  .statementText { opacity: 1 !important; }
+  .siteFooter { opacity: 1 !important; }
+  .footerWordmark { opacity: 1 !important; transform: none !important; }
   * { transition-duration: .001ms !important; animation-duration: .001ms !important; }
 }
