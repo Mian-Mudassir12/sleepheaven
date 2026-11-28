@@ -17,7 +17,7 @@ button{cursor:pointer}
 .nav a{text-decoration:none;font-weight:700;padding:9px 11px;border-radius:999px}
 .nav a:hover{background:rgba(255,255,255,.1)}
 .cartButton{background:var(--gold);color:#17251d;border:0;border-radius:999px;padding:10px 16px;font-weight:900;min-height:44px}
-.hero{background:radial-gradient(circle at 82% 18%,rgba(200,164,93,.28),transparent 34%),linear-gradient(135deg,var(--green900) 0%,var(--green800) 58%,var(--green700) 100%);color:#f7f1df}
+.hero{background:radial-gradient(circle at 82% 18%,rgba(200,164,93,.12),transparent 34%),linear-gradient(135deg,#0b2e21 0%,#123f2c 58%,#1a5c3f 100%);color:#f7f1df}
 .heroInner{max-width:1240px;margin:auto;padding:58px 18px 48px;display:grid;grid-template-columns:1.02fr .98fr;gap:38px;align-items:center}
 .eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:900;color:var(--goldSoft);margin:0 0 12px}
 .eyebrow.dark{color:#8a6d2f}
