@@ -1,0 +1,39 @@
+name: Extract hero cutouts
+on:
+  push:
+    branches: [ui-merge]
+    paths: [.github/workflows/extract-cutouts.yml]
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ui-merge
+          fetch-depth: 0
+      - run: |
+          git show be396421ac2d5070132d5f6f7b57bc252c816233:app.js > /tmp/main-app.js
+          python3 - <<'PY'
+          import re, base64
+          s = open('/tmp/main-app.js').read()
+          m = re.search(r'HERO_CUTOUTS = \{(.*?)\};', s, re.S)
+          names = {
+            'Queen Size Mattress': 'images/hero-queen-mattress.webp',
+            'Metal Bed Frame': 'images/hero-metal-frame.webp',
+            'Wooden Bed Frame': 'images/hero-wooden-frame.webp',
+            'Box Spring Foundation': 'images/hero-box-spring.webp'
+          }
+          pairs = re.findall(r"'([^']+)': 'data:image/webp;base64,([A-Za-z0-9+/=]+)'", m.group(1))
+          for name, b64 in pairs:
+              open(names[name], 'wb').write(base64.b64decode(b64))
+          print('cutouts written', len(pairs))
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add images/hero-queen-mattress.webp images/hero-metal-frame.webp images/hero-wooden-frame.webp images/hero-box-spring.webp
+          git rm -q .github/workflows/extract-cutouts.yml
+          git commit -m "Add Sleep Heaven hero cutout images"
+          git push origin ui-merge
