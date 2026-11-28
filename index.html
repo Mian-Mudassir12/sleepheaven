@@ -4,12 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sleep Heaven Furniture Canada</title>
+<meta name="description" content="Sleep Heaven mattresses, bed frames, box springs and furniture in Canada with free GTA delivery today from 6PM to 10PM.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skipLink" href="#products">Skip to products</a>
 <header class="topbar">
   <div class="topbarInner">
-    <div class="brand">SLEEP HEAVEN</div>
+    <a class="brand" href="#top" aria-label="Sleep Heaven home">
+      <span class="brandName">SLEEP HEAVEN</span>
+      <span class="brandTag">Premium bedding and furniture</span>
+    </a>
     <nav class="nav" aria-label="Main navigation">
       <a href="#products">Products</a>
       <a href="#pricing">Pricing</a>
@@ -20,38 +25,84 @@
   </div>
 </header>
 
+<main id="top">
 <section class="hero">
   <div class="heroInner">
-    <h1>Mattresses, bed frames and box springs in Canada</h1>
-    <p>Shop Sleep Heaven furniture with clear CAD prices. Free GTA delivery is available today from 6PM to 10PM.</p>
-    <div class="heroActions">
-      <a class="primary" href="#products">Shop products</a>
-      <a class="secondary" href="#products" data-category-link="Mattresses">View mattresses</a>
+    <div class="heroCopy">
+      <p class="eyebrow">Premium bedding co. Canada</p>
+      <h1>Mattresses, bed frames and box springs in Canada</h1>
+      <p class="heroLead">Shop Sleep Heaven with clear CAD prices, brand new items and free GTA delivery today from 6PM to 10PM.</p>
+      <div class="heroActions">
+        <a class="primary" href="#mattresses">Shop mattresses</a>
+        <a class="secondary" href="#products">View all products</a>
+      </div>
+      <div class="heroPoints" aria-label="Shopping benefits">
+        <span>Clear CAD prices</span>
+        <span>WhatsApp ordering</span>
+        <span>Canada wide shipping</span>
+      </div>
+    </div>
+    <div class="heroVisual">
+      <img id="heroImage" alt="Queen size mattress" decoding="async">
+      <div class="heroCard">
+        <strong>Free GTA delivery today</strong>
+        <span>Delivery 6PM to 10PM daily</span>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="trust" aria-label="Delivery and product information">
-  <div>Free GTA delivery today</div>
-  <div>Delivery 6PM to 10PM daily</div>
-  <div>Shipping across Canada</div>
-  <div>All items brand new</div>
+  <div><strong>Free GTA delivery</strong><span>Same day service</span></div>
+  <div><strong>Delivery 6PM to 10PM</strong><span>Daily delivery window</span></div>
+  <div><strong>Shipping across Canada</strong><span>Coast to coast available</span></div>
+  <div><strong>All items brand new</strong><span>Fresh sealed products</span></div>
 </section>
 
-<main>
-<section class="section" id="products">
-  <h2>Products</h2>
-  <p class="sectionIntro">Browse the Sleep Heaven catalogue and the featured basic range. Choose a size or variant where shown. Prices are in CAD and are per piece.</p>
-  <div class="controls">
-    <div class="searchRow"><input id="searchInput" type="search" placeholder="Search products" aria-label="Search products"></div>
-    <div class="filters" id="filters"></div>
+<section class="section mattressSection" id="mattresses">
+  <div class="sectionHead">
+    <div>
+      <p class="eyebrow dark">Our collection</p>
+      <h2>Mattresses</h2>
+      <p class="sectionIntro">Every mattress below is a full product entry with a picture, size choices and CAD prices. Choose a size, add it to your cart, or send an offer.</p>
+    </div>
+    <a class="textLink" href="#pricing">See the price list</a>
   </div>
-  <p class="resultLine" id="resultLine"></p>
-  <div class="grid" id="productGrid"></div>
+  <div class="grid mattressGrid" id="mattressGrid"></div>
 </section>
 
-<section class="section" id="pricing">
-  <h2>Pricing</h2>
+<section class="section" id="products">
+  <div class="sectionHead">
+    <div>
+      <p class="eyebrow dark">Shop everything</p>
+      <h2>Products</h2>
+      <p class="sectionIntro">Browse the featured basic range and the full Sleep Heaven catalogue. Prices are in CAD and are per piece.</p>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="searchRow">
+      <label class="searchLabel" for="searchInput">Search products</label>
+      <input id="searchInput" type="search" placeholder="Search mattresses, beds, dining and more" aria-label="Search products">
+    </div>
+    <div class="filters" id="filters" aria-label="Product categories"></div>
+  </div>
+  <p class="resultLine" id="resultLine" aria-live="polite"></p>
+  <div class="grid" id="productGrid"></div>
+  <div class="loadWrap" id="loadWrap">
+    <button class="loadButton" id="loadMoreButton" type="button">Load more products</button>
+    <p class="loadStatus" id="loadStatus" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="section pricingSection" id="pricing">
+  <div class="sectionHead">
+    <div>
+      <p class="eyebrow dark">Transparent pricing</p>
+      <h2>Full price list</h2>
+      <p class="sectionIntro">Mattress, bed frame and box spring prices are listed by size. Catalogue product prices are shown on each product card.</p>
+    </div>
+  </div>
+  <div id="priceList"></div>
   <div class="infoGrid">
     <div class="infoBox"><h3>Clear CAD prices</h3><p>Priced products show the price for the selected size or variant. Cart totals use priced items only.</p></div>
     <div class="infoBox"><h3>Price on request</h3><p>Some catalogue products have no listed price. Use Ask for a quote on those products. The final price is confirmed by the seller.</p></div>
@@ -59,21 +110,33 @@
   </div>
 </section>
 
-<section class="section" id="about">
-  <h2>About Sleep Heaven</h2>
-  <div class="aboutImage"><img src="images/netlify-bedroom.jpg" alt="Bedroom"></div>
-  <div class="infoGrid">
-    <div class="infoBox"><h3>Furniture across Canada</h3><p>Sleep Heaven sells furniture across Canada. The range includes mattresses, beds, bedrooms, dining furniture, chairs and more.</p></div>
-    <div class="infoBox"><h3>Delivery</h3><p>GTA delivery is free today from 6PM to 10PM. Shipping is available across Canada. Outside the GTA, delivery charges may apply and are confirmed after the order.</p></div>
-    <div class="infoBox"><h3>Order confirmation</h3><p>After you tap send in WhatsApp, Sleep Heaven contacts you to confirm your order and delivery slot.</p></div>
+<section class="section whySection" id="about">
+  <div class="whyGrid">
+    <div class="whyImage"><img id="whyImage" alt="Bedroom" loading="lazy" decoding="async"></div>
+    <div>
+      <p class="eyebrow dark">Why Sleep Heaven</p>
+      <h2>Quality you can feel. Prices you will love.</h2>
+      <p class="sectionIntro">Sleep Heaven sells mattresses, bed frames, box springs and furniture across Canada. Every item is brand new, with clear per piece CAD pricing on priced products.</p>
+      <div class="whyList">
+        <div><strong>Delivery</strong><span>GTA delivery is free today from 6PM to 10PM. Shipping is available across Canada. Outside the GTA, delivery charges may apply and are confirmed after the order.</span></div>
+        <div><strong>Order confirmation</strong><span>After you tap send in WhatsApp, Sleep Heaven contacts you to confirm your order and delivery slot.</span></div>
+        <div><strong>Full catalogue</strong><span>Browse bedrooms, beds, dining, chairs, upholstery and more in the product section.</span></div>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="section" id="contact">
-  <h2>Contact</h2>
-  <div class="infoBox">
-    <p>Instagram: <a href="https://www.instagram.com/sleephaven.ca/">@sleephaven.ca</a></p>
-    <p>Orders open in WhatsApp with your order details ready. You tap send in WhatsApp to send the order.</p>
+<section class="section contactSection" id="contact">
+  <div class="contactBox">
+    <div>
+      <p class="eyebrow dark">Contact</p>
+      <h2>Contact us on Instagram</h2>
+      <p>Message Sleep Heaven on Instagram for product help, or place your order through the cart and WhatsApp checkout.</p>
+    </div>
+    <div class="contactActions">
+      <a class="primary darkButton" href="https://www.instagram.com/sleephaven.ca/">@sleephaven.ca</a>
+      <a class="secondary darkOutline" id="whatsappContact" href="https://wa.me/923700572988">WhatsApp us</a>
+    </div>
   </div>
 </section>
 </main>
@@ -84,28 +147,29 @@
   <div class="subtotal" id="cartSubtotal">Subtotal: $0 CAD</div>
   <div class="discountLine" id="cartDiscount" hidden></div>
   <div class="totalLine" id="cartTotal" hidden></div>
-  <p>Delivery is confirmed after the order. Outside the GTA, delivery charges may apply.</p>
-  <button class="checkoutButton" id="checkoutButton" type="button">Checkout</button>
+  <p class="cartNote">Free GTA delivery 6PM to 10PM. Canada wide shipping is available. Outside the GTA, delivery charges may apply and are confirmed after the order.</p>
+  <button class="checkoutButton" id="checkoutButton" type="button">Proceed to checkout</button>
 </aside>
+<div class="scrim" id="scrim"></div>
 
 <div class="modalBack" id="checkoutModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
-    <div class="drawerHead"><h2 id="checkoutTitle">Checkout</h2><button class="closeButton" type="button" data-close-modal aria-label="Close checkout">×</button></div>
+    <div class="drawerHead"><h2 id="checkoutTitle">Complete your order</h2><button class="closeButton" type="button" data-close-modal aria-label="Close checkout">×</button></div>
     <p>Complete the form. WhatsApp will open with your order ready. Tap send in WhatsApp. Sleep Heaven will contact you to confirm your order and delivery slot.</p>
     <div class="checkoutSummary" id="checkoutSummary"></div>
     <form id="checkoutForm">
       <div class="formGrid">
         <label>First name<input name="firstName" required autocomplete="given-name"></label>
         <label>Last name<input name="lastName" autocomplete="family-name"></label>
-        <label>Phone<input name="phone" required autocomplete="tel"></label>
-        <label>Email<input name="email" type="email" required autocomplete="email"></label>
+        <label>Phone number<input name="phone" required autocomplete="tel"></label>
+        <label>Email address<input name="email" type="email" required autocomplete="email"></label>
         <label class="full">Street address<input name="street" required autocomplete="street-address"></label>
         <label>City<input name="city" required autocomplete="address-level2"></label>
         <label>Province<select name="province" required><option value="">Choose a province or territory</option><option>Alberta</option><option>British Columbia</option><option>Manitoba</option><option>New Brunswick</option><option>Newfoundland and Labrador</option><option>Northwest Territories</option><option>Nova Scotia</option><option>Nunavut</option><option>Ontario</option><option>Prince Edward Island</option><option>Quebec</option><option>Saskatchewan</option><option>Yukon</option></select></label>
         <label>Postal code<input name="postalCode" required autocomplete="postal-code"></label>
-        <label class="full">Notes<textarea name="notes" rows="3"></textarea></label>
+        <label class="full">Notes<textarea name="notes" rows="3" placeholder="Delivery instructions or special requests"></textarea></label>
       </div>
-      <button class="sendButton" type="submit">Send order in WhatsApp</button>
+      <button class="sendButton" type="submit">Place order in WhatsApp</button>
     </form>
   </div>
 </div>
@@ -153,7 +217,8 @@
 
 <button class="helpButton" id="helpButton" type="button">Help</button>
 <div class="helpPanel" id="helpPanel">
-  <h3>How can we help?</h3>
+  <h3>Sleep Heaven Assistant</h3>
+  <p class="helpStatus">Online. Replies instantly.</p>
   <div class="quickRow">
     <button class="quickButton" type="button" data-help="Mattresses">Mattresses</button>
     <button class="quickButton" type="button" data-help="Prices">Prices</button>
@@ -164,16 +229,11 @@
 </div>
 
 <footer class="footer">
-  <p>Sleep Heaven. Furniture across Canada.</p>
+  <p><strong>Sleep Heaven</strong>. Premium bedding and furniture in Canada.</p>
   <p>Free GTA delivery today from 6PM to 10PM. Shipping across Canada.</p>
   <p>Instagram @sleephaven.ca</p>
 </footer>
 <script src="products-1.js"></script>
-<script src="products-2.js"></script>
-<script src="products-3.js"></script>
-<script src="products-4.js"></script>
-<script src="products-5.js"></script>
-<script src="products-6.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
