@@ -167,7 +167,7 @@
   </div>
 
   <!-- Expanded carousel (hidden by default) -->
-  <div class="testimonialCarousel" id="testimonialCarousel" role="dialog" aria-modal="true" aria-label="Review carousel" hidden>
+  <div class="testimonialCarousel" id="testimonialCarousel" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Review carousel" hidden>
     <button class="carouselClose" id="carouselClose" type="button" aria-label="Close reviews">×</button>
     <div class="carouselTrack" id="carouselTrack">
       <!-- JS fills -->
@@ -297,7 +297,7 @@
 <!-- ════════════════════════════════════════
      DRAWERS & MODALS (unchanged logic)
 ════════════════════════════════════════ -->
-<aside class="drawer" id="cartDrawer" aria-label="Cart">
+<aside class="drawer" id="cartDrawer" data-lenis-prevent aria-label="Cart">
   <div class="drawerHead"><h2>Your cart</h2><button class="closeButton" id="closeCart" type="button" aria-label="Close cart">×</button></div>
   <div id="cartItems"></div>
   <div class="subtotal" id="cartSubtotal">Subtotal: $0 CAD</div>
@@ -309,7 +309,7 @@
 <div class="scrim" id="scrim"></div>
 
 <div class="modalBack" id="checkoutModal">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+  <div class="modal" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
     <div class="drawerHead"><h2 id="checkoutTitle">Complete your order</h2><button class="closeButton" type="button" data-close-modal aria-label="Close checkout">×</button></div>
     <p>Complete the form. WhatsApp will open with your order ready. Tap send in WhatsApp. Sleep Heaven will confirm your order and delivery slot.</p>
     <div class="checkoutSummary" id="checkoutSummary"></div>
@@ -331,7 +331,7 @@
 </div>
 
 <div class="modalBack" id="offerModal">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="offerTitle">
+  <div class="modal" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="offerTitle">
     <div class="drawerHead"><h2 id="offerTitle">Make an offer</h2><button class="closeButton" type="button" data-close-modal aria-label="Close offer form">×</button></div>
     <p id="offerProductLine"></p>
     <p>The final price is confirmed by the seller.</p>
@@ -348,7 +348,7 @@
 </div>
 
 <div class="modalBack" id="leadModal">
-  <div class="modal leadModal" role="dialog" aria-modal="true" aria-labelledby="leadTitle">
+  <div class="modal leadModal" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="leadTitle">
     <div class="drawerHead"><h2 id="leadTitle">Welcome to Sleep Heaven</h2><button class="closeButton" type="button" id="leadClose" aria-label="Close welcome form">×</button></div>
     <p>Share your name and WhatsApp number for faster order help. This step is optional.</p>
     <form id="leadForm">
@@ -363,7 +363,7 @@
 </div>
 
 <div class="modalBack" id="abandonedModal">
-  <div class="modal leadModal" role="dialog" aria-modal="true" aria-labelledby="abandonedTitle">
+  <div class="modal leadModal" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="abandonedTitle">
     <div class="drawerHead"><h2 id="abandonedTitle">Still thinking?</h2><button class="closeButton" type="button" id="abandonedClose" aria-label="Close offer">×</button></div>
     <p id="abandonedMessage"></p>
     <button class="sendButton" type="button" id="abandonedApply">Apply 5 percent discount</button>

@@ -12,9 +12,13 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ── Wait for GSAP + Lenis to be ready ─────────── */
+  var libWaitStart = Date.now();
   function waitForLibs(cb) {
     if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
       cb();
+    } else if (Date.now() - libWaitStart > 6000) {
+      // CDN blocked / offline: show everything without animation
+      document.documentElement.classList.add('motion-failed');
     } else {
       setTimeout(function () { waitForLibs(cb); }, 50);
     }
@@ -27,15 +31,12 @@
     /* ── Lenis smooth scroll ────────────────────── */
     var lenis;
     if (!reduced && typeof Lenis !== 'undefined') {
-      lenis = new Lenis({ lerp: 0.08, smooth: true });
-      function lenisRaf(time) {
-        lenis.raf(time);
-        requestAnimationFrame(lenisRaf);
-      }
-      requestAnimationFrame(lenisRaf);
+      lenis = new Lenis({ lerp: 0.12 });
+      // One single animation loop (GSAP's ticker drives Lenis)
+      gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+      gsap.ticker.lagSmoothing(0);
       // Connect Lenis to ScrollTrigger
       lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.lagSmoothing(0);
     }
 
     /* ═══════════════════════════════════════════════
@@ -48,20 +49,26 @@
     if (cursor && !isTouchDevice) {
       var mx = 0, my = 0;
       var cx = 0, cy = 0;
+      var cursorRunning = false;
+
+      // Move with the GPU 'translate' property (no layout), and only
+      // run the loop while the mouse is actually moving.
+      function animateCursor() {
+        cx += (mx - cx) * 0.25;
+        cy += (my - cy) * 0.25;
+        cursor.style.translate = cx + 'px ' + cy + 'px';
+        cursorRing.style.translate = mx + 'px ' + my + 'px';
+        if (Math.abs(mx - cx) > 0.3 || Math.abs(my - cy) > 0.3) {
+          requestAnimationFrame(animateCursor);
+        } else {
+          cursorRunning = false;
+        }
+      }
 
       document.addEventListener('mousemove', function (e) {
         mx = e.clientX; my = e.clientY;
-      });
-
-      (function animateCursor() {
-        cx += (mx - cx) * 0.18;
-        cy += (my - cy) * 0.18;
-        cursor.style.left = cx + 'px';
-        cursor.style.top  = cy + 'px';
-        cursorRing.style.left = mx + 'px';
-        cursorRing.style.top  = my + 'px';
-        requestAnimationFrame(animateCursor);
-      })();
+        if (!cursorRunning) { cursorRunning = true; requestAnimationFrame(animateCursor); }
+      }, { passive: true });
 
       // Switch to "product" cursor over cards
       document.addEventListener('mouseover', function (e) {
@@ -298,7 +305,7 @@
             trigger: img,
             start: 'top 85%',
             end: 'top 20%',
-            scrub: 1.5,
+            scrub: true,
             onUpdate: function (self) {
               var s = 1.15 - self.progress * 0.15;
               gsap.set(img, { scale: s });
@@ -496,12 +503,11 @@
         trigger: '#statement',
         start: 'top top',
         end: 'bottom bottom',
-        scrub: 1,
+        scrub: true,
         onUpdate: function (self) {
           var p = self.progress;
-          var w = 40 + p * 60;   // 40% → 100%
-          var h = 50 + p * 50;   // 50% → 100%
-          gsap.set(statImg, { width: w + '%', height: h + '%' });
+          // Image is always full-size; we only reveal more of it (cheap, no layout)
+          statImg.style.clipPath = 'inset(' + (25 * (1 - p)).toFixed(2) + '% ' + (30 * (1 - p)).toFixed(2) + '%)';
           // fade text in after 60% progress
           if (statText) {
             var textOpacity = p > 0.5 ? Math.min(1, (p - 0.5) * 4) : 0;
@@ -510,7 +516,7 @@
         }
       });
     } else if (statImg && reduced) {
-      statImg.style.width = '100%'; statImg.style.height = '100%';
+      statImg.style.clipPath = 'none';
       var statText = document.getElementById('statementText');
       if (statText) statText.style.opacity = '1';
     }
