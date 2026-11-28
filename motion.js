@@ -308,10 +308,18 @@
 
         /* Stagger entrance */
         var aCards = arrivalsTrack.querySelectorAll('.arrivalCard');
-        gsap.from(aCards, {
-          scrollTrigger: { trigger: arrivalsTrack, start: 'top 75%' },
-          opacity: 0, y: 50, stagger: .12,
-          duration: .8, ease: 'power3.out'
+        gsap.set(aCards, { opacity: 0, y: 50 });
+        ScrollTrigger.create({
+          trigger: arrivalsTrack,
+          start: 'top 75%',
+          onEnter: function () {
+            gsap.to(aCards, {
+              opacity: 1, y: 0,
+              stagger: 0.12, duration: 0.8,
+              ease: 'power3.out'
+            });
+          },
+          once: true
         });
       }
 
@@ -450,11 +458,19 @@
 
       /* Staggered reveal on scroll */
       if (!reduced) {
-        gsap.from(lovedCards.querySelectorAll('.lovedCard'), {
-          scrollTrigger: { trigger: lovedCards, start: 'top 75%' },
-          clipPath: 'inset(0 0 100% 0)',
-          opacity: 0, stagger: .15,
-          duration: .9, ease: 'power3.out'
+        var lovedItems = lovedCards.querySelectorAll('.lovedCard');
+        gsap.set(lovedItems, { opacity: 0, y: 60 });
+        ScrollTrigger.create({
+          trigger: lovedCards,
+          start: 'top 75%',
+          onEnter: function () {
+            gsap.to(lovedItems, {
+              opacity: 1, y: 0,
+              stagger: 0.15, duration: 0.9,
+              ease: 'power3.out'
+            });
+          },
+          once: true
         });
       }
     }
@@ -475,6 +491,7 @@
     }
 
     if (statImg && !reduced) {
+      var statText = document.getElementById('statementText');
       ScrollTrigger.create({
         trigger: '#statement',
         start: 'top top',
@@ -485,10 +502,17 @@
           var w = 40 + p * 60;   // 40% → 100%
           var h = 50 + p * 50;   // 50% → 100%
           gsap.set(statImg, { width: w + '%', height: h + '%' });
+          // fade text in after 60% progress
+          if (statText) {
+            var textOpacity = p > 0.5 ? Math.min(1, (p - 0.5) * 4) : 0;
+            gsap.set(statText, { opacity: textOpacity });
+          }
         }
       });
     } else if (statImg && reduced) {
       statImg.style.width = '100%'; statImg.style.height = '100%';
+      var statText = document.getElementById('statementText');
+      if (statText) statText.style.opacity = '1';
     }
 
     /* ═══════════════════════════════════════════════
@@ -524,10 +548,19 @@
 
       /* Staggered reveal */
       if (!reduced) {
-        gsap.from(tCardsEl.querySelectorAll('.tCard'), {
-          scrollTrigger: { trigger: tCardsEl, start: 'top 80%' },
-          opacity: 0, y: 40, rotation: 0, stagger: .15,
-          duration: .7, ease: 'power3.out'
+        var tCardItems = tCardsEl.querySelectorAll('.tCard');
+        gsap.set(tCardItems, { opacity: 0, y: 40 });
+        ScrollTrigger.create({
+          trigger: tCardsEl,
+          start: 'top 80%',
+          onEnter: function () {
+            gsap.to(tCardItems, {
+              opacity: 1, y: 0,
+              stagger: 0.15, duration: 0.7,
+              ease: 'power3.out'
+            });
+          },
+          once: true
         });
       }
     }
@@ -593,7 +626,7 @@
     }
 
     /* ═══════════════════════════════════════════════
-       CTA SECTION — populate background image
+       CTA SECTION — populate background image + curtain effect
     ═══════════════════════════════════════════════ */
     var ctaBg = document.getElementById('ctaBg');
     if (ctaBg) {
@@ -601,6 +634,36 @@
         ctaBg.src = SITE_IMAGES.bedroom;
       } else if (statImg && statImg.src) {
         ctaBg.src = statImg.src;
+      }
+    }
+
+    /* CTA slides over statement section (curtain/stacking) */
+    if (!reduced) {
+      var ctaSection = document.getElementById('cta');
+      if (ctaSection) {
+        gsap.set(ctaSection, { y: 60, opacity: 0 });
+        ScrollTrigger.create({
+          trigger: ctaSection,
+          start: 'top 85%',
+          onEnter: function () {
+            gsap.to(ctaSection, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' });
+          },
+          once: true
+        });
+      }
+
+      /* CTA card entrance */
+      var ctaCard = document.querySelector('.ctaCard');
+      if (ctaCard) {
+        gsap.set(ctaCard, { y: 40, opacity: 0 });
+        ScrollTrigger.create({
+          trigger: ctaCard,
+          start: 'top 80%',
+          onEnter: function () {
+            gsap.to(ctaCard, { y: 0, opacity: 1, duration: 0.8, delay: 0.15, ease: 'power3.out' });
+          },
+          once: true
+        });
       }
     }
 
@@ -616,15 +679,27 @@
     if (!reduced) {
       var siteFooter = document.getElementById('siteFooter');
       if (siteFooter) {
-        gsap.from(siteFooter, {
-          scrollTrigger: {
-            trigger: siteFooter,
-            start: 'top bottom',
-            end: 'top 60%',
-            scrub: 1
+        var wordmark = siteFooter.querySelector('.footerWordmark');
+        gsap.set(siteFooter, { opacity: 0 });
+        ScrollTrigger.create({
+          trigger: siteFooter,
+          start: 'top 90%',
+          onEnter: function () {
+            gsap.to(siteFooter, { opacity: 1, duration: 0.6, ease: 'power2.out' });
           },
-          y: 40, opacity: 0
+          once: true
         });
+        if (wordmark) {
+          gsap.set(wordmark, { opacity: 0, y: 30 });
+          ScrollTrigger.create({
+            trigger: wordmark,
+            start: 'top 85%',
+            onEnter: function () {
+              gsap.to(wordmark, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' });
+            },
+            once: true
+          });
+        }
       }
     }
 
