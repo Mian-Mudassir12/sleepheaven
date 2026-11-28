@@ -242,9 +242,15 @@ if (typeof document !== 'undefined') {
             revealObserver.unobserve(entry.target);
           }
         });
-      }, { rootMargin: '80px' });
+      }, { rootMargin: '240px' });
     }
     items.forEach(item => revealObserver.observe(item));
+    window.setTimeout(() => {
+      items.forEach(item => {
+        const rect = item.getBoundingClientRect();
+        if (rect.top < window.innerHeight + 240) item.classList.add('inView');
+      });
+    }, 350);
   }
 
   function categories() {
