@@ -361,13 +361,30 @@
         var btn = e.target.closest('[data-arrival-add]');
         if (!btn) return;
         var pid = btn.getAttribute('data-arrival-add');
-        var product = (typeof PRODUCTS !== 'undefined' ? PRODUCTS : [])
-          .find(function (p) { return p.id === pid; });
+        var allProds = (typeof PRODUCTS !== 'undefined' ? PRODUCTS : []);
+        var product = allProds.find(function (p) { return p.id === pid; });
         if (!product || !product.variants || !product.variants.length) return;
 
         var variant = product.variants[0];
+        // fly animation first, then add
         flyToCart(btn);
-        // Reuse existing cart logic from app.js
+        // Access cart from app.js scope (defined on window via var in IIFE with document check)
+        var cartRef = window._sh_cart || (window._sh_cart = null);
+        // The cart array lives in app.js's closure — trigger via the existing addButton path
+        // We simulate a card click on the first real card for this product in productGrid
+        var realCard = document.querySelector('[data-product-id="' + pid + '"]');
+        if (realCard) {
+          var addBtn = realCard.querySelector('.addButton');
+          if (addBtn) {
+            // Silently click but prevent the cart drawer from opening
+            var origOpen = window.openCart;
+            window.openCart = function () {}; // suppress drawer open
+            addBtn.click();
+            window.openCart = origOpen;
+            return;
+          }
+        }
+        // Fallback: direct cart manipulation if card not rendered yet
         if (typeof cart !== 'undefined') {
           var item = { productId: product.id, name: product.name, variant: variant.label, colour: '', price: variant.price, quantity: 1 };
           var existing = cart.find(function (x) { return x.productId === item.productId && x.variant === item.variant && x.colour === item.colour; });
@@ -377,6 +394,15 @@
         }
         bumpBadge();
       });
+
+      /* ── Touch swipe progress update on mobile ─── */
+      arrivalsTrack.addEventListener('touchmove', function () {
+        if (!progressBar) return;
+        var maxScroll = arrivalsTrack.scrollWidth - arrivalsTrack.clientWidth;
+        if (maxScroll <= 0) return;
+        var pct = 25 + (arrivalsTrack.scrollLeft / maxScroll) * 75;
+        progressBar.style.width = pct + '%';
+      }, { passive: true });
     }
 
     /* ═══════════════════════════════════════════════
