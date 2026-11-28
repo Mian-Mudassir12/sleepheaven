@@ -5,66 +5,200 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sleep Heaven Furniture Canada</title>
 <meta name="description" content="Sleep Heaven mattresses, bed frames, box springs and furniture in Canada with free GTA delivery today from 6PM to 10PM.">
+<!-- Fonts: Anton (headings) + Space Mono (labels/prices) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<!-- GSAP + ScrollTrigger + Lenis from CDN -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
+<!-- ░░ SKIP LINK ░░ -->
 <a class="skipLink" href="#products">Skip to products</a>
-<header class="topbar">
-  <div class="topbarInner">
-    <a class="brand" href="#top" aria-label="Sleep Heaven home">
-      <span class="brandName">SLEEP HEAVEN</span>
-      <span class="brandTag">Premium bedding and furniture</span>
+
+<!-- ░░ CUSTOM CURSOR ░░ -->
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+<div class="cursorRing" id="cursorRing" aria-hidden="true"><span>+</span></div>
+
+<!-- ════════════════════════════════════════
+     HEADER
+════════════════════════════════════════ -->
+<header class="siteHeader" id="siteHeader">
+  <div class="headerInner">
+    <a class="headerLogo" href="#top" aria-label="Sleep Heaven — back to top">
+      <span class="logoMark">SH</span>
+      <span class="logoName">SLEEP HEAVEN</span>
     </a>
-    <nav class="nav" aria-label="Main navigation">
-      <a href="#products">Products</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
+    <nav class="headerNav" aria-label="Main navigation">
+      <a href="#arrivals">SHOP</a>
+      <a href="#mostloved">COLLECTION</a>
+      <a href="#about">ABOUT</a>
+      <a href="#contact">CONTACT</a>
     </nav>
-    <button class="cartButton" id="cartButton" type="button">Cart (0)</button>
+    <div class="headerActions">
+      <!-- Search (UI only — wired to existing search input on scroll) -->
+      <button class="iconBtn" id="headerSearch" aria-label="Search products" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <!-- Cart -->
+      <button class="iconBtn cartIconBtn" id="cartButton" type="button" aria-label="Open cart">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="cartBadge" id="cartBadge">0</span>
+      </button>
+    </div>
   </div>
 </header>
 
 <main id="top">
-<section class="hero">
-  <div class="heroInner">
-    <div class="heroCopy">
-      <p class="eyebrow">Premium bedding co. Canada</p>
-      <h1>Mattresses, bed frames and box springs in Canada</h1>
-      <p class="heroLead">Shop Sleep Heaven with clear CAD prices, brand new items and free GTA delivery today from 6PM to 10PM.</p>
-      <div class="heroActions">
-        <a class="primary" href="#mattresses">Shop mattresses</a>
-        <a class="secondary" href="#products">View all products</a>
-      </div>
-      <div class="heroPoints" aria-label="Shopping benefits">
-        <span>Clear CAD prices</span>
-        <span>WhatsApp ordering</span>
-        <span>Canada wide shipping</span>
+
+<!-- ════════════════════════════════════════
+     HERO — split green / cream
+════════════════════════════════════════ -->
+<section class="hero" id="heroSection" aria-label="Hero">
+
+  <!-- Left green panel -->
+  <div class="heroGreen">
+    <div class="heroContent">
+      <p class="heroEyebrow">Premium Bedding Co. — Canada</p>
+      <h1 class="heroHeadline" id="heroHeadline">
+        <span class="heroLine1">SLEEP</span>
+        <span class="heroLine2" id="heroLine2">HEAVEN</span>
+      </h1>
+      <p class="heroParagraph">Brand-new mattresses, bed frames and box springs with clear CAD pricing. Free GTA delivery every evening from 6&nbsp;PM to 10&nbsp;PM.</p>
+      <a class="heroBtn" href="#arrivals">
+        <span class="heroBtnLabel">SHOP NOW</span>
+        <span class="heroBtnArrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <!-- Hero product — overlaps the green/cream boundary -->
+    <div class="heroProductWrap" id="heroProductWrap">
+      <img class="heroProductImg" id="heroImage" src="" alt="Featured product" width="420" height="520" decoding="async">
+      <div class="heroProductShadow" aria-hidden="true"></div>
+      <div class="heroProductInfo">
+        <span class="heroProductName" id="heroProductName">—</span>
+        <span class="heroProductPrice" id="heroProductPrice">—</span>
       </div>
     </div>
-    <div class="heroVisual">
-      <img id="heroImage" alt="Queen size mattress" decoding="async">
-      <div class="heroCard">
-        <strong>Free GTA delivery today</strong>
-        <span>Delivery 6PM to 10PM daily</span>
-      </div>
+  </div>
+
+  <!-- Right cream strip — thumbnail rail -->
+  <div class="heroCream" id="heroCream">
+    <div class="heroThumbRail" id="heroThumbRail" role="listbox" aria-label="Featured products — click to preview">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- Marquee strip at the bottom -->
+  <div class="heroMarqueeWrap" aria-label="Store policies">
+    <div class="heroMarquee" id="heroMarquee">
+      <!-- Populated by JS from SH_MARQUEE_CLAIMS -->
     </div>
   </div>
 </section>
 
-<section class="trust" aria-label="Delivery and product information">
-  <div><strong>Free GTA delivery</strong><span>Same day service</span></div>
-  <div><strong>Delivery 6PM to 10PM</strong><span>Daily delivery window</span></div>
-  <div><strong>Shipping across Canada</strong><span>Coast to coast available</span></div>
-  <div><strong>All items brand new</strong><span>Fresh sealed products</span></div>
+<!-- ════════════════════════════════════════
+     LATEST ARRIVALS
+════════════════════════════════════════ -->
+<section class="arrivalsSection" id="arrivals" aria-labelledby="arrivalsHeading">
+  <div class="arrivalsSectionHead">
+    <h2 class="sectionCondensed" id="arrivalsHeading">LATEST<br>ARRIVALS</h2>
+    <a class="textCta" href="#products">
+      SHOP ALL ARRIVALS
+      <span class="ctaArrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+
+  <!-- 4 product cut-outs — populated by JS -->
+  <div class="arrivalsTrack" id="arrivalsTrack" role="list">
+    <!-- JS fills this -->
+  </div>
+  <!-- Drag progress line -->
+  <div class="arrivalsProgress" aria-hidden="true">
+    <div class="arrivalsProgressBar" id="arrivalsProgressBar"></div>
+  </div>
 </section>
 
+<!-- ════════════════════════════════════════
+     EXPLORE MOST-LOVED PIECES
+════════════════════════════════════════ -->
+<section class="mostLovedSection" id="mostloved" aria-labelledby="mostLovedHeading">
+  <div class="mostLovedHead">
+    <h2 class="sectionCondensed" id="mostLovedHeading">EXPLORE<br>MOST-LOVED<br>PIECES</h2>
+    <a class="textCta" href="#products">
+      VIEW ALL
+      <span class="ctaArrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+  <div class="mostLovedCards" id="mostLovedCards">
+    <!-- JS populates 3 tall cards -->
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     FULL-BLEED STATEMENT (pinned scroll)
+════════════════════════════════════════ -->
+<section class="statementSection" id="statement" aria-label="Brand statement">
+  <div class="statementImageWrap" id="statementImageWrap">
+    <img class="statementImg" id="statementImg" src="" alt="Sleep Heaven showroom" width="1600" height="900" loading="lazy" decoding="async">
+    <div class="statementTextWrap" aria-hidden="false">
+      <p class="statementText" id="statementText">
+        <span class="stLine">QUALITY</span>
+        <span class="stLine">YOU CAN</span>
+        <span class="stLine">FEEL</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     TESTIMONIALS
+════════════════════════════════════════ -->
+<section class="testimonialSection" id="reviews" aria-labelledby="testimonialsHeading">
+  <h2 class="sectionCondensed centeredHeading" id="testimonialsHeading">LOVED PIECES,<br>TRUSTED BY<br>HAPPY HOMES</h2>
+
+  <!-- Small rotated cards -->
+  <div class="testimonialCards" id="testimonialCards" aria-label="Customer reviews">
+    <!-- JS populates from SH_TESTIMONIALS -->
+  </div>
+
+  <!-- Expanded carousel (hidden by default) -->
+  <div class="testimonialCarousel" id="testimonialCarousel" role="dialog" aria-modal="true" aria-label="Review carousel" hidden>
+    <button class="carouselClose" id="carouselClose" type="button" aria-label="Close reviews">×</button>
+    <div class="carouselTrack" id="carouselTrack">
+      <!-- JS fills -->
+    </div>
+    <div class="carouselDots" id="carouselDots" aria-label="Review navigation"></div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     CTA — curtain over statement
+════════════════════════════════════════ -->
+<section class="ctaSection" id="cta" aria-label="Call to action">
+  <img class="ctaBg" id="ctaBg" src="" alt="" loading="lazy" decoding="async" aria-hidden="true" width="1600" height="900">
+  <div class="ctaCard">
+    <h2 class="ctaHeading">YOUR BEST<br>SLEEP STARTS<br>HERE</h2>
+    <p class="ctaParagraph">Browse our full catalogue of brand-new mattresses, beds and furniture. Free GTA delivery every evening — order today.</p>
+    <a class="heroBtn" href="#arrivals">
+      <span class="heroBtnLabel">SHOP THE RANGE</span>
+      <span class="heroBtnArrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     ORIGINAL FUNCTIONAL SECTIONS (preserved)
+════════════════════════════════════════ -->
 <section class="section mattressSection" id="mattresses">
   <div class="sectionHead">
     <div>
-      <p class="eyebrow dark">Our collection</p>
       <h2>Mattresses</h2>
-      <p class="sectionIntro">Every mattress below is a full product entry with a picture, size choices and CAD prices. Choose a size, add it to your cart, or send an offer.</p>
+      <p class="sectionIntro">Every mattress below is a full product entry with a picture, size choices and CAD prices.</p>
     </div>
     <a class="textLink" href="#pricing">See the price list</a>
   </div>
@@ -74,9 +208,8 @@
 <section class="section" id="products">
   <div class="sectionHead">
     <div>
-      <p class="eyebrow dark">Shop everything</p>
-      <h2>Products</h2>
-      <p class="sectionIntro">Browse the featured basic range and the full Sleep Heaven catalogue. Prices are in CAD and are per piece.</p>
+      <h2>All Products</h2>
+      <p class="sectionIntro">Browse the featured basic range and the full Sleep Heaven catalogue. Prices are in CAD per piece.</p>
     </div>
   </div>
   <div class="controls">
@@ -97,30 +230,28 @@
 <section class="section pricingSection" id="pricing">
   <div class="sectionHead">
     <div>
-      <p class="eyebrow dark">Transparent pricing</p>
-      <h2>Full price list</h2>
-      <p class="sectionIntro">Mattress, bed frame and box spring prices are listed by size. Catalogue product prices are shown on each product card.</p>
+      <h2>Full Price List</h2>
+      <p class="sectionIntro">Mattress, bed frame and box spring prices listed by size.</p>
     </div>
   </div>
   <div id="priceList"></div>
   <div class="infoGrid">
-    <div class="infoBox"><h3>Clear CAD prices</h3><p>Priced products show the price for the selected size or variant. Cart totals use priced items only.</p></div>
-    <div class="infoBox"><h3>Price on request</h3><p>Some catalogue products have no listed price. Use Ask for a quote on those products. The final price is confirmed by the seller.</p></div>
-    <div class="infoBox"><h3>Make an offer</h3><p>Want a lower price? Send your desired price, quantity, city and phone number. The final price is confirmed by the seller.</p></div>
+    <div class="infoBox"><h3>Clear CAD prices</h3><p>Priced products show the price for the selected size or variant.</p></div>
+    <div class="infoBox"><h3>Price on request</h3><p>Some catalogue products have no listed price. Use Ask for a quote on those products.</p></div>
+    <div class="infoBox"><h3>Make an offer</h3><p>Send your desired price, quantity, city and phone number. The final price is confirmed by the seller.</p></div>
   </div>
 </section>
 
 <section class="section whySection" id="about">
   <div class="whyGrid">
-    <div class="whyImage"><img id="whyImage" alt="Bedroom" loading="lazy" decoding="async"></div>
+    <div class="whyImage"><img id="whyImage" alt="Bedroom" loading="lazy" decoding="async" width="600" height="420"></div>
     <div>
-      <p class="eyebrow dark">Why Sleep Heaven</p>
       <h2>Quality you can feel. Prices you will love.</h2>
-      <p class="sectionIntro">Sleep Heaven sells mattresses, bed frames, box springs and furniture across Canada. Every item is brand new, with clear per piece CAD pricing on priced products.</p>
+      <p class="sectionIntro">Sleep Heaven sells mattresses, bed frames, box springs and furniture across Canada. Every item is brand new.</p>
       <div class="whyList">
-        <div><strong>Delivery</strong><span>GTA delivery is free today from 6PM to 10PM. Shipping is available across Canada. Outside the GTA, delivery charges may apply and are confirmed after the order.</span></div>
+        <div><strong>Delivery</strong><span>GTA delivery is free today from 6PM to 10PM. Shipping is available across Canada.</span></div>
         <div><strong>Order confirmation</strong><span>After you tap send in WhatsApp, Sleep Heaven contacts you to confirm your order and delivery slot.</span></div>
-        <div><strong>Full catalogue</strong><span>Browse bedrooms, beds, dining, chairs, upholstery and more in the product section.</span></div>
+        <div><strong>Full catalogue</strong><span>Browse bedrooms, beds, dining, chairs, upholstery and more.</span></div>
       </div>
     </div>
   </div>
@@ -129,7 +260,6 @@
 <section class="section contactSection" id="contact">
   <div class="contactBox">
     <div>
-      <p class="eyebrow dark">Contact</p>
       <h2>Contact us on Instagram</h2>
       <p>Message Sleep Heaven on Instagram for product help, or place your order through the cart and WhatsApp checkout.</p>
     </div>
@@ -139,15 +269,41 @@
     </div>
   </div>
 </section>
+
 </main>
 
+<!-- ════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════ -->
+<footer class="siteFooter" id="siteFooter">
+  <div class="footerTop">
+    <div class="footerContact">
+      <p class="footerEmail">@sleephaven.ca</p>
+      <img class="footerThumb" id="footerThumb" src="" alt="Sleep Heaven product" width="48" height="48" loading="lazy" decoding="async">
+    </div>
+    <nav class="footerNav" aria-label="Footer navigation">
+      <a href="#arrivals">SHOP</a>
+      <a href="#mostloved">COLLECTION</a>
+      <a href="#pricing">PRICING</a>
+      <a href="#about">ABOUT</a>
+      <a href="#contact">CONTACT</a>
+      <a href="https://www.instagram.com/sleephaven.ca/">INSTAGRAM</a>
+    </nav>
+  </div>
+  <div class="footerWordmark" aria-hidden="true">SLEEP HEAVEN</div>
+  <p class="footerLegal">© Sleep Heaven Canada. All items brand new. Prices in CAD. Free GTA delivery 6PM–10PM daily.</p>
+</footer>
+
+<!-- ════════════════════════════════════════
+     DRAWERS & MODALS (unchanged logic)
+════════════════════════════════════════ -->
 <aside class="drawer" id="cartDrawer" aria-label="Cart">
   <div class="drawerHead"><h2>Your cart</h2><button class="closeButton" id="closeCart" type="button" aria-label="Close cart">×</button></div>
   <div id="cartItems"></div>
   <div class="subtotal" id="cartSubtotal">Subtotal: $0 CAD</div>
   <div class="discountLine" id="cartDiscount" hidden></div>
   <div class="totalLine" id="cartTotal" hidden></div>
-  <p class="cartNote">Free GTA delivery 6PM to 10PM. Canada wide shipping is available. Outside the GTA, delivery charges may apply and are confirmed after the order.</p>
+  <p class="cartNote">Free GTA delivery 6PM to 10PM. Canada wide shipping available.</p>
   <button class="checkoutButton" id="checkoutButton" type="button">Proceed to checkout</button>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -155,7 +311,7 @@
 <div class="modalBack" id="checkoutModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
     <div class="drawerHead"><h2 id="checkoutTitle">Complete your order</h2><button class="closeButton" type="button" data-close-modal aria-label="Close checkout">×</button></div>
-    <p>Complete the form. WhatsApp will open with your order ready. Tap send in WhatsApp. Sleep Heaven will contact you to confirm your order and delivery slot.</p>
+    <p>Complete the form. WhatsApp will open with your order ready. Tap send in WhatsApp. Sleep Heaven will confirm your order and delivery slot.</p>
     <div class="checkoutSummary" id="checkoutSummary"></div>
     <form id="checkoutForm">
       <div class="formGrid">
@@ -194,7 +350,7 @@
 <div class="modalBack" id="leadModal">
   <div class="modal leadModal" role="dialog" aria-modal="true" aria-labelledby="leadTitle">
     <div class="drawerHead"><h2 id="leadTitle">Welcome to Sleep Heaven</h2><button class="closeButton" type="button" id="leadClose" aria-label="Close welcome form">×</button></div>
-    <p>Share your name and WhatsApp number for faster order help. This step is optional. You can close this form and use the full website.</p>
+    <p>Share your name and WhatsApp number for faster order help. This step is optional.</p>
     <form id="leadForm">
       <div class="formGrid">
         <label>Your name<input name="leadName" autocomplete="name"></label>
@@ -215,6 +371,7 @@
   </div>
 </div>
 
+<!-- Help panel -->
 <button class="helpButton" id="helpButton" type="button">Help</button>
 <div class="helpPanel" id="helpPanel">
   <h3>Sleep Heaven Assistant</h3>
@@ -228,12 +385,13 @@
   <div class="helpAnswer" id="helpAnswer">Choose a topic.</div>
 </div>
 
-<footer class="footer">
-  <p><strong>Sleep Heaven</strong>. Premium bedding and furniture in Canada.</p>
-  <p>Free GTA delivery today from 6PM to 10PM. Shipping across Canada.</p>
-  <p>Instagram @sleephaven.ca</p>
-</footer>
+<!-- Fly-to-cart animation element -->
+<div class="flyDot" id="flyDot" aria-hidden="true"></div>
+
+<!-- Data scripts -->
 <script src="products-1.js"></script>
+<script src="placeholders.js"></script>
 <script src="app.js"></script>
+<script src="motion.js"></script>
 </body>
 </html>

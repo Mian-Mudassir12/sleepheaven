@@ -343,7 +343,13 @@ if (typeof document !== 'undefined') {
   }
 
   function renderCart() {
-    cartButton.textContent = 'Cart (' + SleepHeavenPreview.cartCount(cart) + ')';
+    // Update cart count badge (the icon button contains SVG + .cartBadge, not plain text)
+    var _badgeEl = document.getElementById('cartBadge');
+    if (_badgeEl) {
+      _badgeEl.textContent = SleepHeavenPreview.cartCount(cart);
+    } else {
+      cartButton.textContent = 'Cart (' + SleepHeavenPreview.cartCount(cart) + ')';
+    }
     if (!cart.length) {
       cartItems.innerHTML = '<p>Your cart is empty.</p>';
     } else {

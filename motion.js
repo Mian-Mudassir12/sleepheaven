@@ -1,0 +1,696 @@
+/**
+ * motion.js — Sleep Heaven UI animations & hero logic
+ * Uses GSAP, ScrollTrigger, Lenis (loaded from CDN before this file).
+ * Respects prefers-reduced-motion throughout.
+ * No product data, cart, or checkout logic is modified here.
+ */
+
+(function () {
+  'use strict';
+
+  /* ── Reduced motion check ──────────────────────── */
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── Wait for GSAP + Lenis to be ready ─────────── */
+  function waitForLibs(cb) {
+    if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+      cb();
+    } else {
+      setTimeout(function () { waitForLibs(cb); }, 50);
+    }
+  }
+
+  waitForLibs(function () {
+    /* ── Register ScrollTrigger ─────────────────── */
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* ── Lenis smooth scroll ────────────────────── */
+    var lenis;
+    if (!reduced && typeof Lenis !== 'undefined') {
+      lenis = new Lenis({ lerp: 0.08, smooth: true });
+      function lenisRaf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(lenisRaf);
+      }
+      requestAnimationFrame(lenisRaf);
+      // Connect Lenis to ScrollTrigger
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    /* ═══════════════════════════════════════════════
+       CUSTOM CURSOR
+    ═══════════════════════════════════════════════ */
+    var cursor    = document.getElementById('cursor');
+    var cursorRing = document.getElementById('cursorRing');
+    var isTouchDevice = window.matchMedia('(hover: none)').matches;
+
+    if (cursor && !isTouchDevice) {
+      var mx = 0, my = 0;
+      var cx = 0, cy = 0;
+
+      document.addEventListener('mousemove', function (e) {
+        mx = e.clientX; my = e.clientY;
+      });
+
+      (function animateCursor() {
+        cx += (mx - cx) * 0.18;
+        cy += (my - cy) * 0.18;
+        cursor.style.left = cx + 'px';
+        cursor.style.top  = cy + 'px';
+        cursorRing.style.left = mx + 'px';
+        cursorRing.style.top  = my + 'px';
+        requestAnimationFrame(animateCursor);
+      })();
+
+      // Switch to "product" cursor over cards
+      document.addEventListener('mouseover', function (e) {
+        var t = e.target.closest('.arrivalCard, .lovedCard, .card');
+        if (t) document.body.classList.add('cursor--product');
+        else   document.body.classList.remove('cursor--product');
+      });
+    }
+
+    /* ═══════════════════════════════════════════════
+       HEADER — transparent → solid on scroll
+    ═══════════════════════════════════════════════ */
+    var header = document.getElementById('siteHeader');
+    if (header) {
+      header.classList.add('transparent');
+      ScrollTrigger.create({
+        start: 'top -80',
+        onEnter:      function () { header.classList.replace('transparent','solid'); },
+        onLeaveBack:  function () { header.classList.replace('solid','transparent'); }
+      });
+    }
+
+    /* ═══════════════════════════════════════════════
+       HEADER SEARCH — scroll to native search input
+    ═══════════════════════════════════════════════ */
+    var headerSearchBtn = document.getElementById('headerSearch');
+    var searchInput = document.getElementById('searchInput');
+    if (headerSearchBtn && searchInput) {
+      headerSearchBtn.addEventListener('click', function () {
+        searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(function () { searchInput.focus(); }, 400);
+      });
+    }
+
+    /* ═══════════════════════════════════════════════
+       HERO — build thumbnail rail & switcher
+    ═══════════════════════════════════════════════ */
+    var heroImg      = document.getElementById('heroImage');
+    var heroName     = document.getElementById('heroProductName');
+    var heroPrice    = document.getElementById('heroProductPrice');
+    var heroRail     = document.getElementById('heroThumbRail');
+    var heroWrap     = document.getElementById('heroProductWrap');
+
+    // Pick up to 5 featured products from the loaded products array
+    var featuredProducts = (typeof PRODUCTS !== 'undefined' ? PRODUCTS : [])
+      .filter(function (p) { return p.featured || p.image; })
+      .slice(0, 5);
+
+    function resolveImg(product) {
+      if (!product || !product.image) return '';
+      if (typeof PRODUCT_IMAGES !== 'undefined' && PRODUCT_IMAGES[product.image])
+        return PRODUCT_IMAGES[product.image];
+      return product.image;
+    }
+
+    function firstPrice(product) {
+      if (product.variants && product.variants.length) {
+        return SleepHeavenPreview.money(product.variants[0].price);
+      }
+      return product.priceOnRequest ? 'Price on request' : '—';
+    }
+
+    var activeFeaturedIndex = 0;
+
+    function setHeroProduct(index, animate) {
+      var product = featuredProducts[index];
+      if (!product) return;
+
+      var imgSrc = resolveImg(product);
+      if (!imgSrc && heroImg.src) return; // keep current
+
+      activeFeaturedIndex = index;
+
+      // Update thumbnails
+      var thumbs = heroRail.querySelectorAll('.heroThumb');
+      thumbs.forEach(function (t, i) { t.classList.toggle('active', i === index); });
+
+      if (animate && !reduced) {
+        gsap.to(heroWrap, {
+          opacity: 0, y: 20, duration: .25, ease: 'power2.in',
+          onComplete: function () {
+            if (imgSrc) heroImg.src = imgSrc;
+            heroImg.alt = product.name || 'Featured product';
+            heroName.textContent  = product.name || '—';
+            heroPrice.textContent = firstPrice(product);
+            gsap.to(heroWrap, { opacity: 1, y: 0, duration: .45, ease: 'power2.out' });
+          }
+        });
+      } else {
+        if (imgSrc) heroImg.src = imgSrc;
+        heroImg.alt = product.name || 'Featured product';
+        heroName.textContent  = product.name || '—';
+        heroPrice.textContent = firstPrice(product);
+        if (heroWrap) { heroWrap.style.opacity = '1'; heroWrap.style.transform = ''; }
+      }
+    }
+
+    // Build thumbnail rail
+    if (heroRail && featuredProducts.length) {
+      featuredProducts.forEach(function (product, i) {
+        var img = document.createElement('img');
+        img.className = 'heroThumb' + (i === 0 ? ' active' : '');
+        img.src = resolveImg(product) || '';
+        img.alt = product.name || 'Product ' + (i + 1);
+        img.width = 72; img.height = 72;
+        img.loading = 'lazy'; img.decoding = 'async';
+        img.setAttribute('role', 'option');
+        img.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+        img.setAttribute('tabindex', '0');
+        img.addEventListener('click', function () { setHeroProduct(i, true); });
+        img.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setHeroProduct(i, true); }
+        });
+        heroRail.appendChild(img);
+      });
+      setHeroProduct(0, false);
+    }
+
+    /* ── Hero load animation ──────────────────────── */
+    if (!reduced) {
+      var heroLine2 = document.getElementById('heroLine2');
+      var heroCream = document.getElementById('heroCream');
+
+      var heroTl = gsap.timeline({ delay: .2 });
+      if (heroLine2) {
+        heroTl.to(heroLine2, {
+          letterSpacing: '0em', opacity: 1,
+          duration: 1.1, ease: 'power4.out'
+        }, 0);
+      }
+      if (heroWrap) {
+        heroTl.to(heroWrap, {
+          opacity: 1, y: 0, duration: .9, ease: 'power3.out'
+        }, 0.2);
+      }
+      if (heroCream) {
+        heroTl.to(heroCream, {
+          transform: 'translateX(0)', duration: .8, ease: 'power3.out'
+        }, 0.1);
+      }
+
+      /* Hero product parallax on scroll */
+      if (heroWrap) {
+        ScrollTrigger.create({
+          trigger: '#heroSection',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 1.2,
+          onUpdate: function (self) {
+            gsap.set(heroWrap, { y: self.progress * -60 });
+          }
+        });
+      }
+    } else {
+      // No animation — just show everything
+      var heroLine2 = document.getElementById('heroLine2');
+      if (heroLine2) { heroLine2.style.letterSpacing = '0'; heroLine2.style.opacity = '1'; }
+      if (heroWrap) { heroWrap.style.opacity = '1'; heroWrap.style.transform = ''; }
+      var heroCream = document.getElementById('heroCream');
+      if (heroCream) heroCream.style.transform = '';
+    }
+
+    /* ═══════════════════════════════════════════════
+       MARQUEE — populate from placeholders
+    ═══════════════════════════════════════════════ */
+    var marqueeEl = document.getElementById('heroMarquee');
+    if (marqueeEl && typeof SH_MARQUEE_CLAIMS !== 'undefined') {
+      // Double for seamless loop
+      var allClaims = SH_MARQUEE_CLAIMS.concat(SH_MARQUEE_CLAIMS);
+      allClaims.forEach(function (claim) {
+        var span = document.createElement('span');
+        span.className = 'heroMarqueeItem';
+        span.textContent = claim;
+        marqueeEl.appendChild(span);
+      });
+    }
+
+    /* ═══════════════════════════════════════════════
+       LATEST ARRIVALS — populate 4 featured products
+    ═══════════════════════════════════════════════ */
+    var arrivalsTrack = document.getElementById('arrivalsTrack');
+    var progressBar   = document.getElementById('arrivalsProgressBar');
+
+    var arrivalProducts = (typeof PRODUCTS !== 'undefined' ? PRODUCTS : [])
+      .filter(function (p) { return p.featured && resolveImg(p); })
+      .slice(0, 4);
+
+    if (!arrivalProducts.length) {
+      // Fall back to any products with images
+      arrivalProducts = (typeof PRODUCTS !== 'undefined' ? PRODUCTS : [])
+        .filter(function (p) { return resolveImg(p); })
+        .slice(0, 4);
+    }
+
+    if (arrivalsTrack && arrivalProducts.length) {
+      arrivalProducts.forEach(function (product) {
+        var card = document.createElement('div');
+        card.className = 'arrivalCard';
+        card.setAttribute('role', 'listitem');
+
+        var imgSrc = resolveImg(product);
+        var priceStr = product.priceOnRequest ? 'Price on request'
+          : (product.variants && product.variants.length ? SleepHeavenPreview.money(product.variants[0].price) : '—');
+
+        card.innerHTML =
+          '<div class="arrivalImgWrap">' +
+            '<img class="arrivalImg" src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(product.name) + '" loading="lazy" decoding="async" width="260" height="300">' +
+          '</div>' +
+          '<div class="arrivalCardBody">' +
+            '<div class="arrivalName">' + escapeHtml(product.name) + '</div>' +
+            '<div class="arrivalPrice">' +
+              '<span class="arrivalPriceVal">' + escapeHtml(priceStr) + '</span>' +
+            '</div>' +
+          '</div>';
+
+        // Add-to-cart button (only for non-priceOnRequest with variants)
+        if (!product.priceOnRequest && product.variants && product.variants.length) {
+          var btn = document.createElement('button');
+          btn.className = 'arrivalAddBtn';
+          btn.type = 'button';
+          btn.setAttribute('data-arrival-add', product.id);
+          btn.innerHTML = '<span>ADD TO CART</span><span aria-hidden="true">+</span>';
+          card.querySelector('.arrivalCardBody').appendChild(btn);
+        }
+
+        arrivalsTrack.appendChild(card);
+      });
+
+      /* ── Scroll-scrub scale on arrivals ─────────── */
+      if (!reduced) {
+        var arrImgs = arrivalsTrack.querySelectorAll('.arrivalImg');
+        arrImgs.forEach(function (img) {
+          ScrollTrigger.create({
+            trigger: img,
+            start: 'top 85%',
+            end: 'top 20%',
+            scrub: 1.5,
+            onUpdate: function (self) {
+              var s = 1.15 - self.progress * 0.15;
+              gsap.set(img, { scale: s });
+            }
+          });
+        });
+
+        /* Stagger entrance */
+        var aCards = arrivalsTrack.querySelectorAll('.arrivalCard');
+        gsap.from(aCards, {
+          scrollTrigger: { trigger: arrivalsTrack, start: 'top 75%' },
+          opacity: 0, y: 50, stagger: .12,
+          duration: .8, ease: 'power3.out'
+        });
+      }
+
+      /* ── Drag / horizontal scroll ───────────────── */
+      (function setupDrag(track, bar) {
+        var isDragging = false;
+        var startX = 0;
+        var scrollLeft = 0;
+
+        // Enable overflow scroll for dragging
+        track.style.overflowX = 'auto';
+        track.style.scrollbarWidth = 'none';
+        track.style.msOverflowStyle = 'none';
+
+        function updateBar() {
+          if (!bar) return;
+          var maxScroll = track.scrollWidth - track.clientWidth;
+          if (maxScroll <= 0) { bar.style.width = '100%'; return; }
+          var pct = (track.scrollLeft / maxScroll) * 75 + 25;
+          bar.style.width = pct + '%';
+        }
+
+        track.addEventListener('mousedown', function (e) {
+          isDragging = true;
+          startX = e.pageX - track.offsetLeft;
+          scrollLeft = track.scrollLeft;
+          track.style.cursor = 'grabbing';
+        });
+        document.addEventListener('mousemove', function (e) {
+          if (!isDragging) return;
+          e.preventDefault();
+          var x = e.pageX - track.offsetLeft;
+          var walk = (x - startX) * 1.5;
+          track.scrollLeft = scrollLeft - walk;
+          updateBar();
+        });
+        document.addEventListener('mouseup', function () {
+          isDragging = false;
+          track.style.cursor = 'grab';
+        });
+        track.addEventListener('scroll', updateBar);
+        updateBar();
+      })(arrivalsTrack, progressBar);
+
+      /* ── Arrivals add-to-cart ──────────────────── */
+      arrivalsTrack.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-arrival-add]');
+        if (!btn) return;
+        var pid = btn.getAttribute('data-arrival-add');
+        var product = (typeof PRODUCTS !== 'undefined' ? PRODUCTS : [])
+          .find(function (p) { return p.id === pid; });
+        if (!product || !product.variants || !product.variants.length) return;
+
+        var variant = product.variants[0];
+        flyToCart(btn);
+        // Reuse existing cart logic from app.js
+        if (typeof cart !== 'undefined') {
+          var item = { productId: product.id, name: product.name, variant: variant.label, colour: '', price: variant.price, quantity: 1 };
+          var existing = cart.find(function (x) { return x.productId === item.productId && x.variant === item.variant && x.colour === item.colour; });
+          if (existing) existing.quantity += 1; else cart.push(item);
+          if (typeof markCartChanged === 'function') markCartChanged();
+          if (typeof renderCart === 'function') renderCart();
+        }
+        bumpBadge();
+      });
+    }
+
+    /* ═══════════════════════════════════════════════
+       MOST-LOVED CARDS — populate 3 "best seller" products
+    ═══════════════════════════════════════════════ */
+    var lovedCards = document.getElementById('mostLovedCards');
+
+    var lovedProducts = (typeof PRODUCTS !== 'undefined' ? PRODUCTS : [])
+      .filter(function (p) { return resolveImg(p); })
+      .slice(0, 3);
+
+    if (lovedCards && lovedProducts.length) {
+      lovedProducts.forEach(function (product, i) {
+        var imgSrc = resolveImg(product);
+        var priceStr = product.priceOnRequest ? 'Price on request'
+          : (product.variants && product.variants.length ? SleepHeavenPreview.money(product.variants[0].price) : '—');
+
+        var card = document.createElement('div');
+        card.className = 'lovedCard';
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'link');
+        card.setAttribute('aria-label', product.name);
+        card.innerHTML =
+          '<div class="lovedCardImgWrap">' +
+            (i === 0 ? '<span class="lovedBestSeller">BEST SELLER</span>' : '') +
+            '<img class="lovedCardImg" src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(product.name) + '" loading="lazy" decoding="async" width="460" height="600">' +
+            '<div class="lovedCardOverlay" aria-hidden="true"></div>' +
+            '<div class="lovedCardLabel">' +
+              '<span class="lovedCardName">' + escapeHtml(product.name) + '</span>' +
+              '<span class="lovedCardPrice">' + escapeHtml(priceStr) + '</span>' +
+            '</div>' +
+          '</div>';
+
+        // Click scrolls to product grid with that product visible
+        card.addEventListener('click', function () {
+          var products = document.getElementById('products');
+          if (products) products.scrollIntoView({ behavior: 'smooth' });
+        });
+        card.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') card.click();
+        });
+
+        lovedCards.appendChild(card);
+      });
+
+      /* Staggered reveal on scroll */
+      if (!reduced) {
+        gsap.from(lovedCards.querySelectorAll('.lovedCard'), {
+          scrollTrigger: { trigger: lovedCards, start: 'top 75%' },
+          clipPath: 'inset(0 0 100% 0)',
+          opacity: 0, stagger: .15,
+          duration: .9, ease: 'power3.out'
+        });
+      }
+    }
+
+    /* ═══════════════════════════════════════════════
+       STATEMENT SECTION — scroll-scrub image expansion
+    ═══════════════════════════════════════════════ */
+    var statImg = document.getElementById('statementImg');
+    var whyImg  = document.getElementById('whyImage');
+
+    // Use bedroom image for statement if available
+    if (statImg && typeof SITE_IMAGES !== 'undefined' && SITE_IMAGES.bedroom) {
+      statImg.src = SITE_IMAGES.bedroom;
+    } else if (statImg && whyImg && whyImg.src) {
+      statImg.src = whyImg.src;
+    } else if (statImg && heroImg && heroImg.src) {
+      statImg.src = heroImg.src;
+    }
+
+    if (statImg && !reduced) {
+      ScrollTrigger.create({
+        trigger: '#statement',
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 1,
+        onUpdate: function (self) {
+          var p = self.progress;
+          var w = 40 + p * 60;   // 40% → 100%
+          var h = 50 + p * 50;   // 50% → 100%
+          gsap.set(statImg, { width: w + '%', height: h + '%' });
+        }
+      });
+    } else if (statImg && reduced) {
+      statImg.style.width = '100%'; statImg.style.height = '100%';
+    }
+
+    /* ═══════════════════════════════════════════════
+       TESTIMONIALS — build cards + carousel
+    ═══════════════════════════════════════════════ */
+    var tCardsEl    = document.getElementById('testimonialCards');
+    var tCarousel   = document.getElementById('testimonialCarousel');
+    var tTrack      = document.getElementById('carouselTrack');
+    var tDots       = document.getElementById('carouselDots');
+    var tClose      = document.getElementById('carouselClose');
+    var carouselIdx = 0;
+
+    var testimonials = (typeof SH_TESTIMONIALS !== 'undefined') ? SH_TESTIMONIALS : [];
+
+    if (tCardsEl && testimonials.length) {
+      testimonials.forEach(function (t, i) {
+        var card = document.createElement('div');
+        card.className = 'tCard';
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', 'Read review by ' + t.name);
+        card.innerHTML =
+          '<p class="tCardQuote">"' + escapeHtml(t.quote) + '"</p>' +
+          '<span class="tCardName">' + escapeHtml(t.name) + '</span>' +
+          '<span class="tCardRole">' + escapeHtml(t.role) + ' · ' + escapeHtml(t.city) + '</span>';
+
+        card.addEventListener('click', function () { openCarousel(i); });
+        card.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCarousel(i); }
+        });
+        tCardsEl.appendChild(card);
+      });
+
+      /* Staggered reveal */
+      if (!reduced) {
+        gsap.from(tCardsEl.querySelectorAll('.tCard'), {
+          scrollTrigger: { trigger: tCardsEl, start: 'top 80%' },
+          opacity: 0, y: 40, rotation: 0, stagger: .15,
+          duration: .7, ease: 'power3.out'
+        });
+      }
+    }
+
+    if (tTrack && testimonials.length) {
+      testimonials.forEach(function (t) {
+        var slide = document.createElement('div');
+        slide.className = 'carouselSlide';
+        slide.innerHTML =
+          '<span class="carouselBigQ" aria-hidden="true">"</span>' +
+          '<p class="carouselQuote">' + escapeHtml(t.quote) + '</p>' +
+          '<span class="carouselName">' + escapeHtml(t.name) + '</span>' +
+          '<span class="carouselRole">' + escapeHtml(t.role) + ' · ' + escapeHtml(t.city) + '</span>';
+        tTrack.appendChild(slide);
+      });
+
+      testimonials.forEach(function (_, i) {
+        var dot = document.createElement('button');
+        dot.className = 'carouselDot' + (i === 0 ? ' active' : '');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', 'Go to review ' + (i + 1));
+        dot.addEventListener('click', function () { goCarousel(i); });
+        tDots.appendChild(dot);
+      });
+    }
+
+    function goCarousel(idx) {
+      var slides = tTrack ? tTrack.querySelectorAll('.carouselSlide') : [];
+      var dots   = tDots  ? tDots.querySelectorAll('.carouselDot')    : [];
+      slides.forEach(function (s) { s.classList.remove('active'); });
+      dots.forEach(function (d)   { d.classList.remove('active'); });
+      carouselIdx = ((idx % slides.length) + slides.length) % slides.length;
+      if (slides[carouselIdx]) slides[carouselIdx].classList.add('active');
+      if (dots[carouselIdx])   dots[carouselIdx].classList.add('active');
+    }
+
+    function openCarousel(startIdx) {
+      if (!tCarousel) return;
+      tCarousel.hidden = false;
+      goCarousel(startIdx || 0);
+      tCarousel.focus();
+    }
+
+    if (tClose) {
+      tClose.addEventListener('click', function () {
+        if (tCarousel) tCarousel.hidden = true;
+      });
+    }
+    if (tCarousel) {
+      tCarousel.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') tCarousel.hidden = true;
+        if (e.key === 'ArrowRight') goCarousel(carouselIdx + 1);
+        if (e.key === 'ArrowLeft')  goCarousel(carouselIdx - 1);
+      });
+
+      // Swipe support
+      var touchStartX = 0;
+      tCarousel.addEventListener('touchstart', function (e) { touchStartX = e.touches[0].clientX; }, { passive: true });
+      tCarousel.addEventListener('touchend', function (e) {
+        var delta = touchStartX - e.changedTouches[0].clientX;
+        if (Math.abs(delta) > 40) goCarousel(delta > 0 ? carouselIdx + 1 : carouselIdx - 1);
+      });
+    }
+
+    /* ═══════════════════════════════════════════════
+       CTA SECTION — populate background image
+    ═══════════════════════════════════════════════ */
+    var ctaBg = document.getElementById('ctaBg');
+    if (ctaBg) {
+      if (typeof SITE_IMAGES !== 'undefined' && SITE_IMAGES.bedroom) {
+        ctaBg.src = SITE_IMAGES.bedroom;
+      } else if (statImg && statImg.src) {
+        ctaBg.src = statImg.src;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════
+       FOOTER — thumbnail + wordmark reveal
+    ═══════════════════════════════════════════════ */
+    var footerThumb = document.getElementById('footerThumb');
+    if (footerThumb && heroImg && heroImg.src) {
+      footerThumb.src = heroImg.src;
+    }
+
+    /* Footer reveal (fixed behind, uncovered on scroll) */
+    if (!reduced) {
+      var siteFooter = document.getElementById('siteFooter');
+      if (siteFooter) {
+        gsap.from(siteFooter, {
+          scrollTrigger: {
+            trigger: siteFooter,
+            start: 'top bottom',
+            end: 'top 60%',
+            scrub: 1
+          },
+          y: 40, opacity: 0
+        });
+      }
+    }
+
+    /* ═══════════════════════════════════════════════
+       CART BADGE — bump on add
+    ═══════════════════════════════════════════════ */
+    var cartBadgeEl = document.getElementById('cartBadge');
+
+    // Intercept cart button update text → also update badge
+    var origRenderCart = typeof renderCart === 'function' ? renderCart : null;
+
+    function updateBadgeCount() {
+      if (!cartBadgeEl) return;
+      var count = typeof cart !== 'undefined' ? cart.reduce(function (s, x) { return s + x.quantity; }, 0) : 0;
+      cartBadgeEl.textContent = count;
+      // Keep the original cartButton text in sync
+      var cb = document.getElementById('cartButton');
+      if (cb) cb.setAttribute('aria-label', 'Open cart (' + count + ' items)');
+    }
+
+    // Patch renderCart to also update badge
+    if (typeof window !== 'undefined') {
+      var _origRender = window.renderCart;
+      if (typeof _origRender === 'function') {
+        window.renderCart = function () {
+          _origRender.apply(this, arguments);
+          updateBadgeCount();
+        };
+      }
+    }
+    updateBadgeCount();
+
+    function bumpBadge() {
+      updateBadgeCount();
+      if (cartBadgeEl) {
+        cartBadgeEl.classList.remove('bump');
+        void cartBadgeEl.offsetWidth; // reflow
+        cartBadgeEl.classList.add('bump');
+        setTimeout(function () { cartBadgeEl.classList.remove('bump'); }, 300);
+      }
+    }
+
+    /* ── Fly-to-cart animation ──────────────────── */
+    var flyDot = document.getElementById('flyDot');
+    var cartIconBtn = document.querySelector('.cartIconBtn');
+
+    function flyToCart(srcEl) {
+      if (!flyDot || !cartIconBtn || reduced) {
+        bumpBadge(); return;
+      }
+      var srcRect  = srcEl.getBoundingClientRect();
+      var destRect = cartIconBtn.getBoundingClientRect();
+
+      var startX = srcRect.left + srcRect.width / 2;
+      var startY = srcRect.top  + srcRect.height / 2;
+      var endX   = destRect.left + destRect.width / 2;
+      var endY   = destRect.top  + destRect.height / 2;
+
+      flyDot.style.left    = startX + 'px';
+      flyDot.style.top     = startY + 'px';
+      flyDot.style.opacity = '1';
+      flyDot.style.transform = 'translate(-50%,-50%) scale(1)';
+
+      gsap.to(flyDot, {
+        left: endX, top: endY,
+        scale: 0.3, opacity: 0,
+        duration: .55, ease: 'power3.in',
+        onComplete: function () {
+          flyDot.style.opacity = '0';
+          bumpBadge();
+        }
+      });
+    }
+
+    // Also intercept the main addButton clicks for fly animation
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('.addButton');
+      if (!btn) return;
+      flyToCart(btn);
+      // Let the original handleCardClick run; just bump after
+      setTimeout(bumpBadge, 20);
+    });
+
+    /* ═══════════════════════════════════════════════
+       UTILITY
+    ═══════════════════════════════════════════════ */
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, function (ch) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+      });
+    }
+
+  }); // end waitForLibs
+
+})();
