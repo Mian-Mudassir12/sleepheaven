@@ -28,10 +28,10 @@
 <main id="top">
 <section class="hero">
   <div class="heroInner">
-    <div class="heroCopy">
-      <p class="eyebrow">Premium bedding co. Canada</p>
-      <h1>Mattresses, bed frames and box springs in Canada</h1>
-      <p class="heroLead">Shop Sleep Heaven with clear CAD prices, brand new items and free GTA delivery today from 6PM to 10PM.</p>
+    <div class="heroCopy reveal">
+      <p class="eyebrow">Sleep Heaven Canada</p>
+      <h1>Calm rooms begin with better sleep</h1>
+      <p class="heroLead">Mattresses, bed frames, box springs and furniture with clear CAD prices. Free GTA delivery today from 6PM to 10PM.</p>
       <div class="heroActions">
         <a class="primary" href="#mattresses">Shop mattresses</a>
         <a class="secondary" href="#products">View all products</a>
@@ -42,17 +42,29 @@
         <span>Canada wide shipping</span>
       </div>
     </div>
-    <div class="heroVisual">
-      <img id="heroImage" alt="Queen size mattress" decoding="async">
-      <div class="heroCard">
-        <strong>Free GTA delivery today</strong>
-        <span>Delivery 6PM to 10PM daily</span>
+    <div class="heroShowcase reveal" id="heroShowcase" aria-label="Featured Sleep Heaven products">
+      <div class="heroStage" id="heroStage">
+        <img id="heroImage" alt="Queen Size Mattress" decoding="async">
+        <div class="heroDelivery">
+          <strong>Free GTA delivery today</strong>
+          <span>6PM to 10PM daily</span>
+        </div>
+        <div class="heroProduct">
+          <span id="heroProductCategory">Mattresses</span>
+          <strong id="heroProductName">Queen Size Mattress</strong>
+          <span id="heroProductPrice">From $120 CAD</span>
+        </div>
+      </div>
+      <div class="heroControls">
+        <button class="carouselButton" id="heroPrev" type="button">Previous</button>
+        <div class="heroDots" id="heroDots" aria-label="Featured product choices"></div>
+        <button class="carouselButton" id="heroNext" type="button">Next</button>
       </div>
     </div>
   </div>
 </section>
 
-<section class="trust" aria-label="Delivery and product information">
+<section class="trust reveal" aria-label="Delivery and product information">
   <div><strong>Free GTA delivery</strong><span>Same day service</span></div>
   <div><strong>Delivery 6PM to 10PM</strong><span>Daily delivery window</span></div>
   <div><strong>Shipping across Canada</strong><span>Coast to coast available</span></div>
@@ -60,7 +72,7 @@
 </section>
 
 <section class="section mattressSection" id="mattresses">
-  <div class="sectionHead">
+  <div class="sectionHead reveal">
     <div>
       <p class="eyebrow dark">Our collection</p>
       <h2>Mattresses</h2>
@@ -71,15 +83,54 @@
   <div class="grid mattressGrid" id="mattressGrid"></div>
 </section>
 
+<section class="section arrivalsSection" id="arrivals">
+  <div class="sectionHead reveal">
+    <div>
+      <p class="eyebrow dark">Collection highlights</p>
+      <h2>More from the collection</h2>
+      <p class="sectionIntro">Browse real Sleep Heaven picks in a smooth row. Prices are in CAD and are per piece.</p>
+    </div>
+    <div class="carouselControls" aria-label="Collection carousel controls">
+      <button class="carouselButton darkCarouselButton" id="arrivalsPrev" type="button">Previous</button>
+      <button class="carouselButton darkCarouselButton" id="arrivalsNext" type="button">Next</button>
+    </div>
+  </div>
+  <div class="carouselViewport reveal" id="arrivalsViewport">
+    <div class="carouselTrack" id="arrivalsTrack"></div>
+  </div>
+</section>
+
+<section class="section categorySection" id="categories">
+  <div class="sectionHead reveal">
+    <div>
+      <p class="eyebrow dark">Browse by room and need</p>
+      <h2>Shop by category</h2>
+      <p class="sectionIntro">Choose a category to filter the product grid below.</p>
+    </div>
+  </div>
+  <div class="categoryTiles reveal" id="categoryTiles"></div>
+</section>
+
+<section class="section popularSection" id="popular">
+  <div class="sectionHead reveal">
+    <div>
+      <p class="eyebrow dark">Featured picks</p>
+      <h2>Featured picks for calmer rooms</h2>
+      <p class="sectionIntro">A short row of priced Sleep Heaven products for bedrooms and restful spaces.</p>
+    </div>
+  </div>
+  <div class="popularRow" id="popularRow"></div>
+</section>
+
 <section class="section" id="products">
-  <div class="sectionHead">
+  <div class="sectionHead reveal">
     <div>
       <p class="eyebrow dark">Shop everything</p>
       <h2>Products</h2>
       <p class="sectionIntro">Browse the featured basic range and the full Sleep Heaven catalogue. Prices are in CAD and are per piece.</p>
     </div>
   </div>
-  <div class="controls">
+  <div class="controls reveal">
     <div class="searchRow">
       <label class="searchLabel" for="searchInput">Search products</label>
       <input id="searchInput" type="search" placeholder="Search mattresses, beds, dining and more" aria-label="Search products">
@@ -95,7 +146,7 @@
 </section>
 
 <section class="section pricingSection" id="pricing">
-  <div class="sectionHead">
+  <div class="sectionHead reveal">
     <div>
       <p class="eyebrow dark">Transparent pricing</p>
       <h2>Full price list</h2>
@@ -104,30 +155,32 @@
   </div>
   <div id="priceList"></div>
   <div class="infoGrid">
-    <div class="infoBox"><h3>Clear CAD prices</h3><p>Priced products show the price for the selected size or variant. Cart totals use priced items only.</p></div>
-    <div class="infoBox"><h3>Price on request</h3><p>Some catalogue products have no listed price. Use Ask for a quote on those products. The final price is confirmed by the seller.</p></div>
-    <div class="infoBox"><h3>Make an offer</h3><p>Want a lower price? Send your desired price, quantity, city and phone number. The final price is confirmed by the seller.</p></div>
+    <div class="infoBox reveal"><h3>Clear CAD prices</h3><p>Priced products show the price for the selected size or variant. Cart totals use priced items only.</p></div>
+    <div class="infoBox reveal"><h3>Price on request</h3><p>Some catalogue products have no listed price. Use Ask for a quote on those products. The final price is confirmed by the seller.</p></div>
+    <div class="infoBox reveal"><h3>Make an offer</h3><p>Want a lower price? Send your desired price, quantity, city and phone number. The final price is confirmed by the seller.</p></div>
   </div>
 </section>
 
 <section class="section whySection" id="about">
   <div class="whyGrid">
-    <div class="whyImage"><img id="whyImage" alt="Bedroom" loading="lazy" decoding="async"></div>
-    <div>
-      <p class="eyebrow dark">Why Sleep Heaven</p>
-      <h2>Quality you can feel. Prices you will love.</h2>
+    <div class="whyImage reveal"><img id="whyImage" alt="Bedroom" loading="lazy" decoding="async"></div>
+    <div class="reveal">
+      <p class="eyebrow dark">Made for restful rooms</p>
+      <h2>Rooms that help you unwind</h2>
       <p class="sectionIntro">Sleep Heaven sells mattresses, bed frames, box springs and furniture across Canada. Every item is brand new, with clear per piece CAD pricing on priced products.</p>
-      <div class="whyList">
-        <div><strong>Delivery</strong><span>GTA delivery is free today from 6PM to 10PM. Shipping is available across Canada. Outside the GTA, delivery charges may apply and are confirmed after the order.</span></div>
+      <p class="philosophyLine">Choose comfort with care. Sleep well night after night.</p>
+      <div class="whyList trustCards">
+        <div><strong>Delivery</strong><span>GTA delivery is free today from 6PM to 10PM. Outside the GTA, delivery charges may apply and are confirmed after the order.</span></div>
+        <div><strong>Brand new items</strong><span>Products are sold brand new, with clear product entries and size choices where listed.</span></div>
+        <div><strong>Canada wide shipping</strong><span>Shipping is available across Canada, with delivery details confirmed after the order.</span></div>
         <div><strong>Order confirmation</strong><span>After you tap send in WhatsApp, Sleep Heaven contacts you to confirm your order and delivery slot.</span></div>
-        <div><strong>Full catalogue</strong><span>Browse bedrooms, beds, dining, chairs, upholstery and more in the product section.</span></div>
       </div>
     </div>
   </div>
 </section>
 
 <section class="section contactSection" id="contact">
-  <div class="contactBox">
+  <div class="contactBox reveal">
     <div>
       <p class="eyebrow dark">Contact</p>
       <h2>Contact us on Instagram</h2>
@@ -229,7 +282,9 @@
 </div>
 
 <footer class="footer">
-  <p><strong>Sleep Heaven</strong>. Premium bedding and furniture in Canada.</p>
+  <p class="philosophy">Choose comfort with care. Sleep well night after night.</p>
+  <div class="footerWordmark">SLEEP HEAVEN</div>
+  <p>Premium bedding and furniture in Canada.</p>
   <p>Free GTA delivery today from 6PM to 10PM. Shipping across Canada.</p>
   <p>Instagram @sleephaven.ca</p>
 </footer>
