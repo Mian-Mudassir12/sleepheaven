@@ -124,6 +124,18 @@
       return product.image;
     }
 
+    var HERO_CUTOUTS = {
+      'Queen Size Mattress': 'images/hero-queen-mattress.webp',
+      'Metal Bed Frame': 'images/hero-metal-frame.webp',
+      'Wooden Bed Frame': 'images/hero-wooden-frame.webp',
+      'Box Spring Foundation': 'images/hero-box-spring.webp'
+    };
+
+    function heroImgSrc(product) {
+      if (product && HERO_CUTOUTS[product.name]) return HERO_CUTOUTS[product.name];
+      return resolveImg(product);
+    }
+
     function firstPrice(product) {
       if (product.variants && product.variants.length) {
         return SleepHeavenPreview.money(product.variants[0].price);
@@ -137,10 +149,11 @@
       var product = featuredProducts[index];
       if (!product) return;
 
-      var imgSrc = resolveImg(product);
+      var imgSrc = heroImgSrc(product);
       if (!imgSrc && heroImg.src) return; // keep current
 
       activeFeaturedIndex = index;
+      if (heroWrap) heroWrap.classList.toggle('isCutout', !!HERO_CUTOUTS[product.name]);
 
       // Update thumbnails
       var thumbs = heroRail.querySelectorAll('.heroThumb');
