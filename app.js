@@ -2,7 +2,8 @@ const SleepHeavenPreview = (() => {
   const WHATSAPP_NUMBER = '923700572988';
   const ABANDONED_DELAY_MS = 10 * 60 * 1000;
   const PAGE_SIZE = 12;
-  const DISCOUNT_RATE = 0.05; // 5 percent abandoned cart offer
+  const DISCOUNT_RATE = 0.10; // 10 percent abandoned cart offer
+  const CART_CLEAR_MS = 20 * 60 * 1000;
   const CORE_COMPLETE_CATEGORIES = ['Featured basic range', 'Mattresses', 'Bed Frames', 'Box Springs'];
   const money = value => '$' + Number(value).toLocaleString('en-CA', { minimumFractionDigits: Number.isInteger(Number(value)) ? 0 : 2, maximumFractionDigits: 2 }) + ' CAD';
   const normalize = value => String(value || '').toLowerCase();
@@ -76,7 +77,7 @@ const SleepHeavenPreview = (() => {
     });
     lines.push('', 'Subtotal: ' + money(calculateSubtotal(cart)));
     if (discountApplied && calculateDiscount(cart, true) > 0) {
-      lines.push('Discount 5 percent: ' + money(calculateDiscount(cart, true)));
+      lines.push('Discount 10 percent: ' + money(calculateDiscount(cart, true)));
       lines.push('Total: ' + money(calculateTotal(cart, true)));
     }
     lines.push('', 'Customer details:');
@@ -108,7 +109,7 @@ const SleepHeavenPreview = (() => {
     return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message);
   }
 
-  return { WHATSAPP_NUMBER, ABANDONED_DELAY_MS, PAGE_SIZE, money, filterProducts, pageSlice, nextVisibleLimit, categoryNeedsCatalogue, calculateSubtotal, cartCount, calculateDiscount, calculateTotal, shouldShowAbandonedCart, splitLeadName, buildOrderMessage, buildOfferMessage, whatsappUrl };
+  return { WHATSAPP_NUMBER, ABANDONED_DELAY_MS, CART_CLEAR_MS, PAGE_SIZE, money, filterProducts, pageSlice, nextVisibleLimit, categoryNeedsCatalogue, calculateSubtotal, cartCount, calculateDiscount, calculateTotal, shouldShowAbandonedCart, splitLeadName, buildOrderMessage, buildOfferMessage, whatsappUrl };
 })();
 
 if (typeof module !== 'undefined') { module.exports = SleepHeavenPreview; }
@@ -350,7 +351,7 @@ if (typeof document !== 'undefined') {
     if (discountApplied && discount > 0) {
       discountBox.hidden = false;
       totalBox.hidden = false;
-      discountBox.textContent = 'Discount 5 percent: ' + SleepHeavenPreview.money(discount);
+      discountBox.textContent = 'Discount 10 percent: ' + SleepHeavenPreview.money(discount);
       totalBox.textContent = 'Total: ' + SleepHeavenPreview.money(total);
     } else {
       discountBox.hidden = true;
@@ -360,7 +361,7 @@ if (typeof document !== 'undefined') {
     }
     const summary = document.getElementById('checkoutSummary');
     if (summary) {
-      summary.innerHTML = '<p>Subtotal: ' + SleepHeavenPreview.money(subtotal) + '</p>' + (discountApplied && discount > 0 ? '<p>Discount 5 percent: ' + SleepHeavenPreview.money(discount) + '</p><p>Total: ' + SleepHeavenPreview.money(total) + '</p>' : '');
+      summary.innerHTML = '<p>Subtotal: ' + SleepHeavenPreview.money(subtotal) + '</p>' + (discountApplied && discount > 0 ? '<p>Discount 10 percent: ' + SleepHeavenPreview.money(discount) + '</p><p>Total: ' + SleepHeavenPreview.money(total) + '</p>' : '');
     }
   }
 
@@ -458,7 +459,11 @@ if (typeof document !== 'undefined') {
 
   function prefillCheckoutFromLead() {
     try {
-      const raw = sessionStorage.getItem('sleepHeavenLead');
+      let raw = sessionStorage.getItem('sleepHeavenLead');
+      if (!raw) {
+        const leads = JSON.parse(localStorage.getItem('sleepHeavenLeads') || '[]');
+        if (leads.length) raw = JSON.stringify(leads[leads.length - 1]);
+      }
       if (!raw) return;
       const lead = JSON.parse(raw);
       const split = SleepHeavenPreview.splitLeadName(lead.name);
@@ -476,9 +481,9 @@ if (typeof document !== 'undefined') {
   document.getElementById('leadForm').addEventListener('submit', event => {
     event.preventDefault();
     const data = new FormData(event.target);
-    const lead = { name: String(data.get('leadName') || '').trim(), phone: String(data.get('leadPhone') || '').trim(), email: String(data.get('leadEmail') || '').trim(), consent: false };
-    lead.consent = false;
+    const lead = { name: String(data.get('leadName') || '').trim(), phone: String(data.get('leadPhone') || '').trim(), email: String(data.get('leadEmail') || '').trim(), consent: data.get('leadConsent') === 'on', createdAt: new Date().toISOString() };
     try { sessionStorage.setItem('sleepHeavenLead', JSON.stringify(lead)); } catch (error) {}
+    try { const leads = JSON.parse(localStorage.getItem('sleepHeavenLeads') || '[]'); leads.push(lead); localStorage.setItem('sleepHeavenLeads', JSON.stringify(leads.slice(-100))); } catch (error) {}
     document.dispatchEvent(new CustomEvent('sh:lead', { detail: lead }));
     prefillCheckoutFromLead();
     closeLead();
@@ -489,15 +494,28 @@ if (typeof document !== 'undefined') {
     closeModal(abandonedModal);
   }
 
+  function clearExpiredCart() {
+    if (orderPlaced || !lastCartChangeAt) return;
+    if (SleepHeavenPreview.cartCount(cart) > 0 && Date.now() - lastCartChangeAt >= SleepHeavenPreview.CART_CLEAR_MS) {
+      cart = [];
+      discountApplied = false;
+      lastRemovedItem = null;
+      lastRemovedAt = null;
+      abandonedShownFor = null;
+      closeModal(abandonedModal);
+      renderCart();
+    }
+  }
+
   function checkAbandonedCart() {
     const result = SleepHeavenPreview.shouldShowAbandonedCart({ cartCount: SleepHeavenPreview.cartCount(cart), lastCartChangeAt, lastRemovedAt, lastRemovedItem, shownFor: abandonedShownFor, orderPlaced }, Date.now());
     if (!result.show) return;
     abandonedReason = result.reason;
     const message = document.getElementById('abandonedMessage');
     if (result.reason === 'removed' && lastRemovedItem) {
-      message.textContent = 'Hi, we noticed you removed ' + lastRemovedItem.name + ' from your cart. Add it back and complete your order now to get 5 percent off.';
+      message.textContent = 'Hi, we noticed you removed ' + lastRemovedItem.name + ' from your cart. Add it back and complete your order now to get 10 percent off.';
     } else {
-      message.textContent = 'Hi, we noticed you left items in your cart. Complete your order now and get 5 percent off.';
+      message.textContent = 'Hi, we noticed you left items in your cart. Complete your order now and get 10 percent off.';
     }
     openModal(abandonedModal);
   }
@@ -571,7 +589,9 @@ if (typeof document !== 'undefined') {
     const data = new FormData(event.target);
     const form = { firstName: data.get('firstName'), lastName: data.get('lastName'), phone: data.get('phone'), email: data.get('email'), street: data.get('street'), city: data.get('city'), province: data.get('province'), postalCode: data.get('postalCode'), notes: data.get('notes') };
     orderPlaced = true;
-    document.dispatchEvent(new CustomEvent('sh:order', { detail: { items: cart.map(item => ({ ...item })), phone: form.phone, email: form.email } }));
+    const orderRecord = { id: 'SH' + Date.now(), createdAt: new Date().toISOString(), items: cart.map(item => ({ ...item })), subtotal: SleepHeavenPreview.calculateSubtotal(cart), discount: SleepHeavenPreview.calculateDiscount(cart, discountApplied), total: SleepHeavenPreview.calculateTotal(cart, discountApplied), customer: form };
+    try { const orders = JSON.parse(localStorage.getItem('sleepHeavenOrders') || '[]'); orders.push(orderRecord); localStorage.setItem('sleepHeavenOrders', JSON.stringify(orders.slice(-100))); } catch (error) {}
+    document.dispatchEvent(new CustomEvent('sh:order', { detail: { items: cart.map(item => ({ ...item })), phone: form.phone, email: form.email, order: orderRecord } }));
     window.open(SleepHeavenPreview.whatsappUrl(SleepHeavenPreview.buildOrderMessage(cart, form, discountApplied)), '_blank');
   });
 
@@ -598,7 +618,7 @@ if (typeof document !== 'undefined') {
   let leadSeen = null;
   try { leadSeen = localStorage.getItem('sleepHeavenLeadSeen'); } catch (error) {}
   if (!leadSeen) window.setTimeout(() => openModal(leadModal), 2500);
-  setInterval(checkAbandonedCart, 1000);
+  setInterval(() => { clearExpiredCart(); checkAbandonedCart(); }, 1000);
   scheduleIdleLoad();
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
