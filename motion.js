@@ -147,12 +147,7 @@
       return product.image;
     }
 
-    var HERO_CUTOUTS = {
-      'Queen Size Mattress': 'images/hero-queen-mattress.webp',
-      'Metal Bed Frame': 'images/hero-metal-frame.webp',
-      'Wooden Bed Frame': 'images/hero-wooden-frame.webp',
-      'Box Spring Foundation': 'images/hero-box-spring.webp'
-    };
+    var HERO_CUTOUTS = {}; // Hero uses clean product photos.
 
     function heroImgSrc(product) {
       if (product && HERO_CUTOUTS[product.name]) return HERO_CUTOUTS[product.name];
