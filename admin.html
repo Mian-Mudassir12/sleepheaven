@@ -6,23 +6,35 @@
 <title>Sleep Heaven Admin</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
-:root{--green:#1f3a2b;--cream:#f7f1e5;--gold:#c8a24a;--ink:#17231c;--line:#ddd3bd;--card:#fffaf0}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--cream);color:var(--ink)}
-header{background:var(--green);color:white;padding:22px}header h1{margin:0;font-size:30px;letter-spacing:.04em}header p{margin:8px 0 0;color:#f3e7c8}
-main{max-width:1180px;margin:0 auto;padding:18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.stat strong{display:block;font-size:28px;color:var(--green)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}button{border:0;border-radius:999px;padding:10px 14px;background:var(--green);color:white;cursor:pointer;font-weight:700}button.secondary{background:white;color:var(--green);border:1px solid var(--green)}button.gold{background:var(--gold);color:#1f2a20}button.danger{background:#8b2f2f}
-.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;margin:6px 0 12px}label{font-weight:700;font-size:14px}
-.product{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}.product img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#eee}.muted{color:#657065;font-size:14px}.preview{width:100%;max-height:240px;object-fit:cover;border-radius:12px;background:#eee}.hidden{display:none}.notice{background:#fff3cd;border:1px solid #e4c878;border-radius:12px;padding:12px;margin:12px 0}.order{border-bottom:1px solid var(--line);padding:12px 0}.small{font-size:13px}
-@media(max-width:820px){.stats,.grid{grid-template-columns:1fr}.product{grid-template-columns:52px 1fr}.product button{grid-column:2}}
+:root{--green:#173d2a;--green2:#24563d;--cream:#f7f1e5;--gold:#c8a24a;--ink:#14231b;--muted:#66736a;--line:rgba(31,58,43,.14);--glass:rgba(255,255,255,.62);--glass2:rgba(255,255,255,.42);--shadow:0 24px 70px rgba(23,61,42,.16)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 8%,rgba(200,162,74,.34),transparent 30%),radial-gradient(circle at 88% 0%,rgba(36,86,61,.28),transparent 34%),linear-gradient(135deg,#fbf6ea 0%,#eef4e9 52%,#f7ead0 100%);min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.5),transparent 38%,rgba(255,255,255,.24));mix-blend-mode:soft-light}
+a{color:inherit}.hidden{display:none!important}.muted{color:var(--muted);font-size:14px;line-height:1.5}.small{font-size:13px}
+.shell{position:relative;max-width:1320px;margin:0 auto;padding:22px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;border:1px solid rgba(255,255,255,.66);background:rgba(23,61,42,.82);color:white;border-radius:24px;box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),#f3d98b);color:var(--green);font-weight:900;letter-spacing:.04em}.brand h1{margin:0;font-size:22px;letter-spacing:.08em}.brand p{margin:3px 0 0;color:#f3e7c8;font-size:13px}.topActions{display:flex;gap:10px;flex-wrap:wrap}.topActions a{text-decoration:none}
+main{padding:22px 0 34px}.panel,.stat,.loginCard{background:var(--glass);border:1px solid rgba(255,255,255,.72);border-radius:24px;box-shadow:var(--shadow);backdrop-filter:blur(20px)}
+.loginWrap{max-width:520px;margin:34px auto}.loginCard{padding:26px}.loginCard h2{margin:0 0 18px;font-size:30px;color:var(--green)}
+.dashboardLayout{display:grid;grid-template-columns:270px 1fr;gap:18px;align-items:start}.sidebar{position:sticky;top:18px;padding:18px;border-radius:24px;background:rgba(23,61,42,.86);color:white;box-shadow:var(--shadow);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.24)}.sidebar h2{margin:0 0 6px;font-size:20px}.sidebar p{color:#e9ddbd;font-size:13px;line-height:1.5}.navList{display:grid;gap:9px;margin-top:18px}.navList button{justify-content:flex-start;text-align:left;background:rgba(255,255,255,.12);color:white;border:1px solid rgba(255,255,255,.18)}.navList button.active{background:linear-gradient(135deg,var(--gold),#f0d27c);color:var(--green)}
+.content{display:grid;gap:16px}.heroPanel{padding:22px;display:flex;justify-content:space-between;gap:16px;align-items:center}.heroPanel h2{margin:0;font-size:30px;color:var(--green)}.heroPanel p{margin:8px 0 0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.stat{padding:18px;min-height:118px}.stat span{display:block;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.stat strong{display:block;margin-top:10px;font-size:30px;color:var(--green);line-height:1}.stat small{display:block;margin-top:8px;color:var(--muted)}
+.panel{padding:20px}.panel h2{margin:0 0 14px;color:var(--green);font-size:22px}.panel h3{color:var(--green)}
+button{border:0;border-radius:999px;padding:11px 16px;background:linear-gradient(135deg,var(--green),var(--green2));color:white;cursor:pointer;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px rgba(23,61,42,.18)}button.secondary{background:rgba(255,255,255,.72);color:var(--green);border:1px solid rgba(23,61,42,.18);box-shadow:none}button.gold{background:linear-gradient(135deg,var(--gold),#efd27e);color:var(--green)}button.danger{background:#8b2f2f}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{width:100%;padding:12px 13px;border:1px solid rgba(23,61,42,.16);border-radius:14px;background:rgba(255,255,255,.78);margin:7px 0 13px;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(200,162,74,.18)}label{font-weight:800;font-size:14px;color:var(--green)}
+.grid{display:grid;grid-template-columns:1.08fr .92fr;gap:16px}.product{display:grid;grid-template-columns:68px 1fr auto;gap:12px;align-items:center;padding:12px;margin:10px 0;border:1px solid rgba(255,255,255,.66);background:rgba(255,255,255,.5);border-radius:18px}.product img{width:68px;height:68px;object-fit:cover;border-radius:14px;background:#eee}.preview{width:100%;max-height:240px;object-fit:cover;border-radius:16px;background:#eee}.notice{background:rgba(255,243,205,.72);border:1px solid rgba(200,162,74,.42);border-radius:18px;padding:14px;margin:0}.order{border:1px solid rgba(255,255,255,.66);background:rgba(255,255,255,.5);border-radius:18px;padding:14px;margin:10px 0}.tabs{display:none}
+@media(max-width:980px){.dashboardLayout{grid-template-columns:1fr}.sidebar{position:static}.navList{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.heroPanel{align-items:flex-start;flex-direction:column}}
+@media(max-width:620px){.shell{padding:12px}.topbar{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.navList{grid-template-columns:1fr}.product{grid-template-columns:54px 1fr}.product button{grid-column:2}.loginWrap{margin:18px auto}}
 </style>
 </head>
 <body>
-<header>
-<h1>Sleep Heaven Admin</h1>
-<p>Products, orders and leads in one place.</p>
+<div class="shell">
+<header class="topbar">
+<div class="brand"><div class="mark">SH</div><div><h1>SLEEP HEAVEN</h1><p>Admin workspace</p></div></div>
+<div class="topActions"><a href="index.html"><button type="button" class="secondary">View store</button></a></div>
 </header>
 <main>
-<section class="panel" id="loginPanel">
+<div class="loginWrap" id="loginWrap">
+<section class="loginCard" id="loginPanel">
 <h2 id="authTitle">Admin login</h2>
 <form id="setupForm" class="hidden">
 <label>Email<input id="setupEmail" type="email" autocomplete="email" required></label>
@@ -54,16 +66,33 @@ main{max-width:1180px;margin:0 auto;padding:18px}.stats{display:grid;grid-templa
 </form>
 <p class="muted" id="loginNote">Use your admin email and password.</p>
 </section>
+</div>
 <div id="dashboard" class="hidden">
-<div class="notice">You are logged in. Product changes save to Neon when the database is ready.</div>
-<div class="row"><button type="button" class="secondary" id="logoutButton">Logout</button></div>
+<div class="dashboardLayout">
+<aside class="sidebar">
+<h2>Store control</h2>
+<p>Manage products, orders, leads and cart reminders from one clean workspace.</p>
+<div class="navList">
+<button type="button" data-tab="productsTab" class="active">Products</button>
+<button type="button" data-tab="ordersTab">Orders</button>
+<button type="button" data-tab="leadsTab">Leads</button>
+</div>
+<div class="row" style="margin-top:18px"><button type="button" class="secondary" id="logoutButton">Logout</button></div>
+</aside>
+<div class="content">
+<section class="panel heroPanel">
+<div><h2>Welcome back</h2><p>Your store data is ready for review and updates.</p></div>
+<div class="notice">Product changes save to Neon when the database is ready.</div>
+</section>
 <section class="stats">
-<div class="stat"><strong id="productCount">0</strong>Products</div>
-<div class="stat"><strong id="orderCount">0</strong>Orders in this browser</div>
-<div class="stat"><strong id="leadCount">0</strong>Leads in this browser</div>
+<div class="stat"><span>Products</span><strong id="productCount">0</strong><small>Catalogue items</small></div>
+<div class="stat"><span>Orders</span><strong id="orderCount">0</strong><small>Customer orders</small></div>
+<div class="stat"><span>Leads</span><strong id="leadCount">0</strong><small>Saved contacts</small></div>
+<div class="stat"><span>Reminders</span><strong id="reminderCount">0</strong><small>Cart follow ups</small></div>
+<div class="stat"><span>Sales</span><strong id="salesTotal">$0 CAD</strong><small>Order value</small></div>
 </section>
 <section class="panel">
-<h2>Neon backend</h2>
+<h2>Database actions</h2>
 <div class="row">
 <button type="button" id="loadNeon">Load from Neon</button>
 <button type="button" class="gold" id="saveCatalogueNeon">Save catalogue to Neon</button>
@@ -72,11 +101,6 @@ main{max-width:1180px;margin:0 auto;padding:18px}.stats{display:grid;grid-templa
 </div>
 <p class="muted" id="backendNote">Neon is ready after DATABASE_URL is saved in Vercel.</p>
 </section>
-<div class="tabs">
-<button type="button" data-tab="productsTab">Products</button>
-<button type="button" data-tab="ordersTab" class="secondary">Orders</button>
-<button type="button" data-tab="leadsTab" class="secondary">Leads</button>
-</div>
 <section id="productsTab" class="grid">
 <div class="panel">
 <h2>Products</h2>
@@ -93,7 +117,7 @@ main{max-width:1180px;margin:0 auto;padding:18px}.stats{display:grid;grid-templa
 <label>Price in CAD<input id="price" type="number" min="0" step="1" placeholder="120"></label>
 <label><input id="priceOnRequest" type="checkbox" style="width:auto"> Price on request</label><br>
 <label><input id="featured" type="checkbox" style="width:auto"> Featured</label>
-<label>Image path or image link<input id="image" placeholder="images/netlify-queen-size-mattress.jpg"></label>
+<label>Image path or image link<input id="image" placeholder="Image link"></label>
 <label>Upload image<input id="imageFile" type="file" accept="image/*"></label>
 <img id="imagePreview" class="preview" alt="Product preview">
 <label>Details<textarea id="details" rows="4" placeholder="Prices are per piece in CAD."></textarea></label>
@@ -118,7 +142,10 @@ main{max-width:1180px;margin:0 auto;padding:18px}.stats{display:grid;grid-templa
 <div id="leadsList"></div>
 </section>
 </div>
+</div>
+</div>
 </main>
+</div>
 <script src="products-1.js"></script>
 <script src="products-2.js"></script>
 <script src="products-3.js"></script>
@@ -148,9 +175,13 @@ function categories(){ return [...new Set(products.map(product => product.catego
 function renderStats(){
   const orders = JSON.parse(localStorage.getItem('sleepHeavenOrders') || '[]');
   const leads = JSON.parse(localStorage.getItem('sleepHeavenLeads') || '[]');
+  const carts = JSON.parse(localStorage.getItem('sleepHeavenCartEvents') || '[]');
+  const sales = orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
   document.getElementById('productCount').textContent = products.length;
   document.getElementById('orderCount').textContent = orders.length;
   document.getElementById('leadCount').textContent = leads.length;
+  document.getElementById('reminderCount').textContent = carts.length;
+  document.getElementById('salesTotal').textContent = money(sales);
 }
 function adminTokenValue(){ return sessionStorage.getItem('sleepHeavenAdminSession') || ''; }
 function adminHeaders(){ const token = adminTokenValue(); return token ? { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token } : { 'Content-Type': 'application/json' }; }
@@ -298,6 +329,7 @@ function renderLeads(){
 function render(){ renderStats(); renderProducts(); renderOrders(); renderLeads(); }
 document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => {
   ['productsTab','ordersTab','leadsTab'].forEach(id => document.getElementById(id).classList.toggle('hidden', id !== button.dataset.tab));
+  document.querySelectorAll('[data-tab]').forEach(item => item.classList.toggle('active', item === button));
 }));
 document.getElementById('search').addEventListener('input', renderProducts);
 document.getElementById('categoryFilter').addEventListener('change', renderProducts);
@@ -365,6 +397,7 @@ function showDashboard(){
   const token = adminTokenValue();
   document.getElementById('dashboard').classList.toggle('hidden', !token);
   document.getElementById('loginPanel').classList.toggle('hidden', !!token);
+  document.getElementById('loginWrap').classList.toggle('hidden', !!token);
 }
 async function authRequest(body){
   const response = await fetch('/api/admin-auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
