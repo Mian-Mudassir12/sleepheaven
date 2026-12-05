@@ -47,7 +47,7 @@
       <a href="#mostloved">COLLECTION</a>
       <a href="#about">ABOUT</a>
       <a href="#contact">CONTACT</a>
-      <a href="admin.html">ADMIN</a>
+      <a href="#" data-admin-open>ADMIN</a>
     </nav>
     <div class="headerActions">
       <!-- Search (UI only — wired to existing search input on scroll) -->
@@ -303,7 +303,7 @@
       <a href="#about">ABOUT</a>
       <a href="#contact">CONTACT</a>
       <a href="https://www.instagram.com/sleephaven.ca/">INSTAGRAM</a>
-      <a href="admin.html">ADMIN</a>
+      <a href="#" data-admin-open>ADMIN</a>
     </nav>
   </div>
   <div class="footerWordmark" aria-hidden="true">SLEEP HEAVEN</div>
@@ -390,6 +390,25 @@
   </div>
 </div>
 
+<div class="modalBack" id="adminLoginModal">
+  <div class="modal leadModal" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
+    <div class="drawerHead"><h2 id="adminLoginTitle">Admin login</h2><button class="closeButton" type="button" data-close-modal aria-label="Close admin login">×</button></div>
+    <div id="adminLoginBox">
+      <p>Enter the admin token saved in Vercel.</p>
+      <form id="adminLoginForm">
+        <div class="formGrid">
+          <label class="full">Admin token<input id="adminLoginToken" type="password" placeholder="Enter admin token"></label>
+        </div>
+        <p class="leadNotice" id="adminLoginNote"></p>
+        <button class="sendButton" type="submit">Login</button>
+      </form>
+    </div>
+    <div id="adminDashboardBox" hidden>
+      <iframe id="adminDashboardFrame" title="Sleep Heaven Admin" src="about:blank" style="width:100%;height:70vh;border:0;border-radius:12px;background:#f7f1e5"></iframe>
+    </div>
+  </div>
+</div>
+
 <!-- Fly-to-cart animation element -->
 <div class="flyDot" id="flyDot" aria-hidden="true"></div>
 
@@ -399,5 +418,37 @@
 <script src="app.js"></script>
 <script src="motion.js"></script>
 <script src="extras.js"></script>
+<script>
+(function(){
+  var modal = document.getElementById('adminLoginModal');
+  var form = document.getElementById('adminLoginForm');
+  var tokenInput = document.getElementById('adminLoginToken');
+  var note = document.getElementById('adminLoginNote');
+  var loginBox = document.getElementById('adminLoginBox');
+  var dashboardBox = document.getElementById('adminDashboardBox');
+  var frame = document.getElementById('adminDashboardFrame');
+  function openAdmin(){
+    var token = '';
+    try { token = sessionStorage.getItem('sleepHeavenAdminToken') || ''; } catch(error) {}
+    if(token){ showDashboard(); }
+    modal.classList.add('open');
+  }
+  function showDashboard(){
+    loginBox.hidden = true;
+    dashboardBox.hidden = false;
+    frame.src = 'admin.html';
+  }
+  document.querySelectorAll('[data-admin-open]').forEach(function(link){
+    link.addEventListener('click', function(event){ event.preventDefault(); openAdmin(); });
+  });
+  form.addEventListener('submit', function(event){
+    event.preventDefault();
+    var token = tokenInput.value.trim();
+    if(!token){ note.textContent = 'Enter the admin token.'; return; }
+    try { sessionStorage.setItem('sleepHeavenAdminToken', token); } catch(error) {}
+    showDashboard();
+  });
+})();
+</script>
 </body>
 </html>
