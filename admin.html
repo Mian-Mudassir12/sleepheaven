@@ -45,6 +45,7 @@ main{max-width:1180px;margin:0 auto;padding:18px}.stats{display:grid;grid-templa
 <button type="button" id="loadNeon">Load from Neon</button>
 <button type="button" class="gold" id="saveCatalogueNeon">Save catalogue to Neon</button>
 <button type="button" class="secondary" id="refreshBackend">Refresh orders and leads</button>
+<button type="button" class="secondary" id="sendDueReminders">Send due reminders</button>
 </div>
 <p class="muted" id="backendNote">Neon is ready after DATABASE_URL and ADMIN_TOKEN are saved in Vercel.</p>
 </section>
@@ -179,7 +180,7 @@ async function loadBackendOrdersAndLeads(){
     const leadResponse = await fetch('/api/leads', { headers: adminHeaders() });
     const leadData = await leadResponse.json();
     if(leadResponse.ok && leadData.leads) localStorage.setItem('sleepHeavenLeads', JSON.stringify(leadData.leads.slice().reverse()));
-    if(leadResponse.ok && leadData.carts) localStorage.setItem('sleepHeavenCartEvents', JSON.stringify(leadData.carts.map(cart => ({ lead: { name: cart.name, phone: cart.phone, email: cart.email, consent: cart.consent }, reason: cart.reason, cart: { items: cart.items, subtotal: cart.subtotal, discountAmount: cart.discountAmount }, createdAt: cart.createdAt })).slice().reverse()));
+    if(leadResponse.ok && leadData.carts) localStorage.setItem('sleepHeavenCartEvents', JSON.stringify(leadData.carts.map(cart => ({ lead: { name: cart.name, phone: cart.phone, email: cart.email, consent: cart.consent }, reason: cart.reason, cart: { items: cart.items, subtotal: cart.subtotal, discountAmount: cart.discountAmount }, externalDueAt: cart.externalDueAt, reminderStatus: cart.reminderStatus, emailStatus: cart.emailStatus, whatsappStatus: cart.whatsappStatus, reminderSentAt: cart.reminderSentAt, createdAt: cart.createdAt })).slice().reverse()));
     backendNote('Orders and leads refreshed from Neon.');
   } catch(error) { backendNote('Orders and leads refresh failed.'); }
   render();
@@ -220,18 +221,43 @@ function clearForm(){
   document.getElementById('formTitle').textContent = 'Add product';
   document.getElementById('imagePreview').src = '';
 }
+function statusLabel(status){
+  if(status === 'confirmed') return 'Confirmed';
+  if(status === 'delivered') return 'Delivered';
+  if(status === 'cancelled') return 'Cancelled';
+  return 'New';
+}
+async function saveOrderStatus(id, status){
+  const orders = JSON.parse(localStorage.getItem('sleepHeavenOrders') || '[]');
+  const order = orders.find(item => item.id === id);
+  if(order) order.status = status;
+  localStorage.setItem('sleepHeavenOrders', JSON.stringify(orders));
+  renderOrders();
+  if(!adminTokenValue()) return;
+  try {
+    const response = await fetch('/api/orders', { method: 'PATCH', headers: adminHeaders(), body: JSON.stringify({ id, status }) });
+    if(!response.ok) throw new Error('Order status failed');
+    backendNote('Order status saved to Neon.');
+  } catch(error) { backendNote('Order status saved in this browser. Neon save failed.'); }
+}
 function renderOrders(){
   const orders = JSON.parse(localStorage.getItem('sleepHeavenOrders') || '[]').slice().reverse();
   document.getElementById('ordersList').innerHTML = orders.map(order => {
     const customer = order.customer || {};
     const items = (order.items || []).map(item => esc(item.name) + ' · ' + esc(item.variant) + ' · Qty ' + esc(item.quantity)).join('<br>');
-    return '<div class="order"><strong>' + esc(order.id) + '</strong><div class="muted">' + esc(order.createdAt) + '</div><p>' + esc(customer.firstName) + ' ' + esc(customer.lastName) + '<br>' + esc(customer.phone) + '<br>' + esc(customer.email) + '<br>' + esc(customer.city) + '</p><p>' + items + '</p><strong>Total: ' + money(order.total) + '</strong></div>';
+    const status = order.status || 'new';
+    const options = ['new','confirmed','delivered','cancelled'].map(value => '<option value="' + value + '"' + (value === status ? ' selected' : '') + '>' + statusLabel(value) + '</option>').join('');
+    return '<div class="order"><strong>' + esc(order.id) + '</strong><div class="muted">' + esc(order.createdAt) + '</div><p>' + esc(customer.firstName) + ' ' + esc(customer.lastName) + '<br>' + esc(customer.phone) + '<br>' + esc(customer.email) + '<br>' + esc(customer.city) + '</p><p>' + items + '</p><strong>Total: ' + money(order.total) + '</strong><label>Status<select data-order-status="' + esc(order.id) + '">' + options + '</select></label><button type="button" data-save-order="' + esc(order.id) + '">Save status</button></div>';
   }).join('') || '<p class="muted">No orders in this browser yet.</p>';
+  document.querySelectorAll('[data-save-order]').forEach(button => button.addEventListener('click', () => {
+    const select = document.querySelector('[data-order-status="' + button.dataset.saveOrder + '"]');
+    saveOrderStatus(button.dataset.saveOrder, select ? select.value : 'new');
+  }));
 }
 function whatsappDiscountLink(phone){
   const digits = String(phone || '').replace(/[^0-9]/g, '');
   if(!digits) return '';
-  const text = encodeURIComponent('Hello. Sleep Heaven has a 10 CAD discount for you. Complete your order and mention this discount.');
+  const text = encodeURIComponent('Hello. We noticed you left items in your cart. Is something stopping your order? Sleep Heaven has a 10 CAD discount for you. Complete your order here: https://sleepheaven.vercel.app');
   return 'https://wa.me/' + digits + '?text=' + text;
 }
 function renderLeads(){
@@ -242,7 +268,7 @@ function renderLeads(){
     const lead = event.lead || event;
     const items = ((event.cart && event.cart.items) || event.items || []).map(item => esc(item.name) + ' · ' + esc(item.variant)).join('<br>');
     const link = whatsappDiscountLink(lead.phone);
-    return '<div class="order"><strong>Cart reminder</strong><div class="muted">' + esc(event.createdAt || '') + ' · ' + esc(event.reason || 'cart') + '</div><p>' + esc(lead.name || '') + '<br>' + esc(lead.phone || '') + '<br>' + esc(lead.email || '') + '</p><p>' + items + '</p><p>Discount: 10 CAD</p>' + (link ? '<a href="' + link + '" target="_blank" rel="noopener"><button type="button">Send WhatsApp discount</button></a>' : '') + '</div>';
+    return '<div class="order"><strong>Cart reminder</strong><div class="muted">' + esc(event.createdAt || '') + ' · ' + esc(event.reason || 'cart') + '</div><p>' + esc(lead.name || '') + '<br>' + esc(lead.phone || '') + '<br>' + esc(lead.email || '') + '</p><p>' + items + '</p><p>Discount: 10 CAD</p><p>Status: ' + esc(event.reminderStatus || 'pending') + '</p><p>Due: ' + esc(event.externalDueAt || '') + '</p>' + (link ? '<a href="' + link + '" target="_blank" rel="noopener"><button type="button">Send WhatsApp discount</button></a>' : '') + '</div>';
   }).join('') || '<p class="muted">No cart reminders in this browser yet.</p>';
   document.getElementById('leadsList').innerHTML = '<h3>Cart reminders</h3>' + cartHtml + '<h3>Leads</h3>' + leadHtml;
 }
@@ -326,6 +352,16 @@ document.getElementById('logoutButton').addEventListener('click', () => {
 document.getElementById('loadNeon').addEventListener('click', loadFromNeon);
 document.getElementById('saveCatalogueNeon').addEventListener('click', saveCatalogueToNeon);
 document.getElementById('refreshBackend').addEventListener('click', loadBackendOrdersAndLeads);
+document.getElementById('sendDueReminders').addEventListener('click', async () => {
+  if(!adminTokenValue()){ backendNote('Enter the admin token first.'); return; }
+  try {
+    const response = await fetch('/api/reminders', { method: 'POST', headers: adminHeaders() });
+    const data = await response.json();
+    if(!response.ok) throw new Error(data.error || 'Reminder send failed');
+    backendNote('Due reminders checked. Sent ' + data.sent + '. Waiting setup ' + data.waiting + '.');
+    loadBackendOrdersAndLeads();
+  } catch(error) { backendNote('Due reminders failed. Check Vercel values and redeploy.'); }
+});
 showDashboard();
 render();
 </script>

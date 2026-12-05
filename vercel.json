@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "cartReminders": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/reminders",
+      "requestMethod": "POST",
+      "timezone": "UTC"
+    }
+  }
+}

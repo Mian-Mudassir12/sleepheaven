@@ -358,11 +358,11 @@ if (typeof document !== 'undefined') {
     const lead = currentLead();
     if (!lead || !lead.consent || (!lead.phone && !lead.email)) return;
     const now = Date.now();
-    const urgent = reason === 'removed' || reason === 'cleared' || reason === 'expired';
+    const urgent = reason === 'removed' || reason === 'cleared' || reason === 'expired' || reason === 'closed';
     if (!urgent && now - lastCartEventAt < 30000) return;
     lastCartEventAt = now;
     const items = cart.length ? cart.map(item => ({ ...item })) : (removedItem ? [{ ...removedItem }] : []);
-    const event = { lead, reason: reason || 'cart', removedItem: removedItem || null, cart: { items, subtotal: SleepHeavenPreview.calculateSubtotal(items), discountAmount: 10 }, sendReminder: urgent || reason === 'cart' };
+    const event = { lead, reason: reason || 'cart', removedItem: removedItem || null, cart: { items, subtotal: SleepHeavenPreview.calculateSubtotal(items), discountAmount: 10 } };
     try { const events = JSON.parse(localStorage.getItem('sleepHeavenCartEvents') || '[]'); events.push({ ...event, createdAt: new Date().toISOString() }); localStorage.setItem('sleepHeavenCartEvents', JSON.stringify(events.slice(-100))); } catch (error) {}
     postJson('/api/leads', event);
   }
@@ -541,9 +541,9 @@ if (typeof document !== 'undefined') {
     abandonedReason = result.reason;
     const message = document.getElementById('abandonedMessage');
     if (result.reason === 'removed' && lastRemovedItem) {
-      message.textContent = 'Hi, we noticed you removed ' + lastRemovedItem.name + ' from your cart. Add it back and complete your order now to get 10 CAD off.';
+      message.textContent = 'Hi, we noticed you removed ' + lastRemovedItem.name + ' from your cart. Is something stopping your order? Add it back and complete your order now to get 10 CAD off.';
     } else {
-      message.textContent = 'Hi, we noticed you left items in your cart. Complete your order now and get 10 CAD off.';
+      message.textContent = 'Hi, we noticed you left items in your cart. Is something stopping your order? Complete your order now and get 10 CAD off.';
     }
     openModal(abandonedModal);
   }
@@ -648,6 +648,7 @@ if (typeof document !== 'undefined') {
   try { leadSeen = localStorage.getItem('sleepHeavenLeadSeen'); } catch (error) {}
   if (!leadSeen) window.setTimeout(() => openModal(leadModal), 2500);
   setInterval(() => { clearExpiredCart(); checkAbandonedCart(); }, 1000);
+  window.addEventListener('pagehide', () => { if (!orderPlaced && (cart.length || lastRemovedItem)) sendCartEvent('closed', lastRemovedItem); });
   scheduleIdleLoad();
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {

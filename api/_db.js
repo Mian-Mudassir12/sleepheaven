@@ -58,11 +58,21 @@ async function ensureSchema(sql) {
       reason TEXT NOT NULL DEFAULT 'cart',
       reminder_due_at TIMESTAMPTZ NOT NULL DEFAULT NOW() + INTERVAL '10 minutes',
       clear_due_at TIMESTAMPTZ NOT NULL DEFAULT NOW() + INTERVAL '20 minutes',
+      external_due_at TIMESTAMPTZ NOT NULL DEFAULT NOW() + INTERVAL '20 minutes',
+      reminder_status TEXT NOT NULL DEFAULT 'pending',
+      email_status TEXT NOT NULL DEFAULT 'pending',
+      whatsapp_status TEXT NOT NULL DEFAULT 'pending',
+      reminder_error TEXT NOT NULL DEFAULT '',
       reminder_sent_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`;
   await sql`ALTER TABLE cart_events ADD COLUMN IF NOT EXISTS discount_amount NUMERIC NOT NULL DEFAULT 10`;
   await sql`ALTER TABLE cart_events ADD COLUMN IF NOT EXISTS reason TEXT NOT NULL DEFAULT 'cart'`;
+  await sql`ALTER TABLE cart_events ADD COLUMN IF NOT EXISTS external_due_at TIMESTAMPTZ NOT NULL DEFAULT NOW() + INTERVAL '20 minutes'`;
+  await sql`ALTER TABLE cart_events ADD COLUMN IF NOT EXISTS reminder_status TEXT NOT NULL DEFAULT 'pending'`;
+  await sql`ALTER TABLE cart_events ADD COLUMN IF NOT EXISTS email_status TEXT NOT NULL DEFAULT 'pending'`;
+  await sql`ALTER TABLE cart_events ADD COLUMN IF NOT EXISTS whatsapp_status TEXT NOT NULL DEFAULT 'pending'`;
+  await sql`ALTER TABLE cart_events ADD COLUMN IF NOT EXISTS reminder_error TEXT NOT NULL DEFAULT ''`;
   schemaReady = true;
 }
 

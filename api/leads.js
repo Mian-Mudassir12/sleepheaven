@@ -1,20 +1,5 @@
 const { db, requireAdmin } = require('./_db');
-
-async function sendDiscountEmail(email, name) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.ORDER_FROM_EMAIL || 'Sleep Heaven <onboarding@resend.dev>';
-  if (!apiKey || !email) return;
-  await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from,
-      to: email,
-      subject: 'Your Sleep Heaven 10 CAD discount',
-      text: 'Hello ' + (name || '') + '. Sleep Heaven has a 10 CAD discount for you. Complete your order and mention this discount.'
-    })
-  });
-}
+const { processDueReminders } = require('./_reminders');
 
 module.exports = async (req, res) => {
   const sql = await db(res);
@@ -26,7 +11,7 @@ module.exports = async (req, res) => {
       const carts = await sql`SELECT * FROM cart_events ORDER BY created_at DESC LIMIT 200`;
       res.status(200).json({
         leads: leads.map(row => ({ id: row.id, name: row.name, phone: row.phone, email: row.email, consent: !!row.consent, createdAt: row.created_at })),
-        carts: carts.map(row => ({ id: row.id, name: row.lead_name, phone: row.phone, email: row.email, consent: !!row.consent, items: row.items || [], subtotal: Number(row.subtotal), discountAmount: Number(row.discount_amount || 10), reason: row.reason || 'cart', reminderDueAt: row.reminder_due_at, clearDueAt: row.clear_due_at, createdAt: row.created_at }))
+        carts: carts.map(row => ({ id: row.id, name: row.lead_name, phone: row.phone, email: row.email, consent: !!row.consent, items: row.items || [], subtotal: Number(row.subtotal), discountAmount: Number(row.discount_amount || 10), reason: row.reason || 'cart', reminderDueAt: row.reminder_due_at, clearDueAt: row.clear_due_at, externalDueAt: row.external_due_at, reminderStatus: row.reminder_status || 'pending', emailStatus: row.email_status || 'pending', whatsappStatus: row.whatsapp_status || 'pending', reminderSentAt: row.reminder_sent_at, createdAt: row.created_at }))
       });
       return;
     }
@@ -40,15 +25,32 @@ module.exports = async (req, res) => {
       if (name || phone || email) {
         await sql`INSERT INTO leads (name, phone, email, consent) VALUES (${name}, ${phone}, ${email}, ${consent})`;
       }
-      if (body.cart && Array.isArray(body.cart.items) && body.cart.items.length) {
+      const cartItems = body.cart && Array.isArray(body.cart.items) ? body.cart.items : [];
+      const removedItems = body.removedItem ? [body.removedItem] : [];
+      const items = cartItems.length ? cartItems : removedItems;
+      if (items.length && consent && (phone || email)) {
         const reason = String(body.reason || 'cart');
-        await sql`
-          INSERT INTO cart_events (lead_name, phone, email, consent, items, subtotal, discount_amount, reason)
-          VALUES (${name}, ${phone}, ${email}, ${consent}, ${JSON.stringify(body.cart.items)}::jsonb, ${Number(body.cart.subtotal || 0)}, 10, ${reason})`;
-        if (consent && email && body.sendReminder) {
-          try { await sendDiscountEmail(email, name); } catch (error) {}
+        const subtotal = Number(body.cart && body.cart.subtotal ? body.cart.subtotal : items.reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.quantity || 1)), 0));
+        const existing = await sql`
+          SELECT id FROM cart_events
+          WHERE reminder_sent_at IS NULL
+            AND reminder_status IN ('pending', 'waiting_setup', 'failed')
+            AND created_at > NOW() - INTERVAL '30 minutes'
+            AND ((${phone} <> '' AND phone = ${phone}) OR (${email} <> '' AND lower(email) = lower(${email})))
+          ORDER BY created_at DESC
+          LIMIT 1`;
+        if (existing.length) {
+          await sql`
+            UPDATE cart_events
+            SET lead_name = ${name}, phone = ${phone}, email = ${email}, consent = ${consent}, items = ${JSON.stringify(items)}::jsonb, subtotal = ${subtotal}, discount_amount = 10, reason = ${reason}, reminder_due_at = NOW() + INTERVAL '10 minutes', clear_due_at = NOW() + INTERVAL '20 minutes', external_due_at = NOW() + INTERVAL '20 minutes', reminder_status = 'pending'
+            WHERE id = ${existing[0].id}`;
+        } else {
+          await sql`
+            INSERT INTO cart_events (lead_name, phone, email, consent, items, subtotal, discount_amount, reason, reminder_due_at, clear_due_at, external_due_at, reminder_status)
+            VALUES (${name}, ${phone}, ${email}, ${consent}, ${JSON.stringify(items)}::jsonb, ${subtotal}, 10, ${reason}, NOW() + INTERVAL '10 minutes', NOW() + INTERVAL '20 minutes', NOW() + INTERVAL '20 minutes', 'pending')`;
         }
       }
+      try { await processDueReminders(sql); } catch (error) {}
       res.status(200).json({ ok: true });
       return;
     }

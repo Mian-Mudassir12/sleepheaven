@@ -46,6 +46,11 @@ CREATE TABLE IF NOT EXISTS cart_events (
   reason TEXT NOT NULL DEFAULT 'cart',
   reminder_due_at TIMESTAMPTZ NOT NULL DEFAULT NOW() + INTERVAL '10 minutes',
   clear_due_at TIMESTAMPTZ NOT NULL DEFAULT NOW() + INTERVAL '20 minutes',
+  external_due_at TIMESTAMPTZ NOT NULL DEFAULT NOW() + INTERVAL '20 minutes',
+  reminder_status TEXT NOT NULL DEFAULT 'pending',
+  email_status TEXT NOT NULL DEFAULT 'pending',
+  whatsapp_status TEXT NOT NULL DEFAULT 'pending',
+  reminder_error TEXT NOT NULL DEFAULT '',
   reminder_sent_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

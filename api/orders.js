@@ -29,6 +29,20 @@ module.exports = async (req, res) => {
       res.status(200).json({ orders: rows.map(row => ({ id: row.id, createdAt: row.created_at, items: row.items || [], subtotal: Number(row.subtotal), discount: Number(row.discount), total: Number(row.total), customer: row.customer || {}, status: row.status })) });
       return;
     }
+    if (req.method === 'PATCH') {
+      if (!requireAdmin(req, res)) return;
+      const body = req.body || {};
+      const id = String(body.id || '').trim();
+      const status = String(body.status || '').trim();
+      const allowed = ['new', 'confirmed', 'delivered', 'cancelled'];
+      if (!id || !allowed.includes(status)) {
+        res.status(400).json({ error: 'Order status is not valid' });
+        return;
+      }
+      await sql`UPDATE orders SET status = ${status} WHERE id = ${id}`;
+      res.status(200).json({ ok: true, id, status });
+      return;
+    }
     if (req.method === 'POST') {
       const body = req.body || {};
       const order = {
