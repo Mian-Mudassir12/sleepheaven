@@ -120,6 +120,7 @@ if (typeof document !== 'undefined') {
   const loadedChunks = new Set([1]);
   const loadingChunks = new Map();
   let allChunksLoaded = false;
+  let neonProductsLoaded = false;
   let activeCategory = 'All';
   let visibleLimit = SleepHeavenPreview.PAGE_SIZE;
   let currentFiltered = [];
@@ -162,7 +163,7 @@ if (typeof document !== 'undefined') {
 
   function categories() {
     const order = ['All','Featured basic range','Mattresses','Bed Frames','Box Springs','Beds','Bedrooms','Bunkbeds','Upholstery','Dining','Chairs','Coffee Tables','Accessories','Rosemount','Other'];
-    const present = new Set(typeof CATALOGUE_CATEGORIES !== 'undefined' ? CATALOGUE_CATEGORIES : products.map(p => p.category));
+    const present = new Set(neonProductsLoaded ? products.map(p => p.category) : (typeof CATALOGUE_CATEGORIES !== 'undefined' ? CATALOGUE_CATEGORIES : products.map(p => p.category)));
     return order.filter(c => c === 'All' || c === 'Featured basic range' || present.has(c));
   }
 
@@ -248,9 +249,9 @@ if (typeof document !== 'undefined') {
 
   function renderPriceList() {
     const groups = [
-      ['Mattresses', PRODUCTS.filter(p => p.category === 'Mattresses')],
-      ['Bed frames', PRODUCTS.filter(p => p.category === 'Bed Frames')],
-      ['Box springs', PRODUCTS.filter(p => p.category === 'Box Springs')]
+      ['Mattresses', products.filter(p => p.category === 'Mattresses')],
+      ['Bed frames', products.filter(p => p.category === 'Bed Frames')],
+      ['Box springs', products.filter(p => p.category === 'Box Springs')]
     ];
     document.getElementById('priceList').innerHTML = groups.map(([title, items]) => {
       const rows = items.flatMap(product => (product.variants || []).map(variant =>
@@ -279,6 +280,7 @@ if (typeof document !== 'undefined') {
   }
 
   function loadChunk(index) {
+    if (neonProductsLoaded) { allChunksLoaded = true; return Promise.resolve(true); }
     if (loadedChunks.has(index)) return Promise.resolve(true);
     if (loadingChunks.has(index)) return loadingChunks.get(index);
     const promise = new Promise((resolve, reject) => {
@@ -318,11 +320,30 @@ if (typeof document !== 'undefined') {
   }
 
   async function loadAllChunks() {
+    if (neonProductsLoaded) { allChunksLoaded = true; renderFilters(); return; }
     while (!allChunksLoaded) {
       const ok = await loadNextChunk();
       if (!ok) break;
     }
     renderFilters();
+  }
+
+  async function loadNeonProducts() {
+    try {
+      const response = await fetch('/api/products', { headers: { Accept: 'application/json' } });
+      const data = await response.json();
+      if (!response.ok || !Array.isArray(data.products) || !data.products.length) return;
+      products.splice(0, products.length, ...data.products);
+      neonProductsLoaded = true;
+      allChunksLoaded = true;
+      visibleLimit = SleepHeavenPreview.PAGE_SIZE;
+      const heroProduct = products.find(p => p.id === 'featured-1');
+      if (heroProduct) document.getElementById('heroImage').src = resolveImage(heroProduct);
+      renderFilters();
+      renderMattresses();
+      renderPriceList();
+      renderProducts();
+    } catch (error) {}
   }
 
   function scheduleIdleLoad() {
@@ -647,6 +668,7 @@ if (typeof document !== 'undefined') {
   let leadSeen = null;
   try { leadSeen = localStorage.getItem('sleepHeavenLeadSeen'); } catch (error) {}
   if (!leadSeen) window.setTimeout(() => openModal(leadModal), 2500);
+  loadNeonProducts();
   setInterval(() => { clearExpiredCart(); checkAbandonedCart(); }, 1000);
   window.addEventListener('pagehide', () => { if (!orderPlaced && (cart.length || lastRemovedItem)) sendCartEvent('closed', lastRemovedItem); });
   scheduleIdleLoad();
