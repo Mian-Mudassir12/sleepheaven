@@ -382,6 +382,7 @@ if (typeof document !== 'undefined') {
     } else {
       cartButton.textContent = 'Cart (' + SleepHeavenPreview.cartCount(cart) + ')';
     }
+    cartButton.setAttribute('aria-label', 'Open cart (' + SleepHeavenPreview.cartCount(cart) + ' items)');
     if (!cart.length) {
       cartItems.innerHTML = '<p>Your cart is empty.</p>';
     } else {
