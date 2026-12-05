@@ -1,4 +1,5 @@
 const { neon } = require('@neondatabase/serverless');
+const crypto = require('crypto');
 
 let schemaReady = false;
 
@@ -73,6 +74,30 @@ async function ensureSchema(sql) {
   await sql`ALTER TABLE cart_events ADD COLUMN IF NOT EXISTS email_status TEXT NOT NULL DEFAULT 'pending'`;
   await sql`ALTER TABLE cart_events ADD COLUMN IF NOT EXISTS whatsapp_status TEXT NOT NULL DEFAULT 'pending'`;
   await sql`ALTER TABLE cart_events ADD COLUMN IF NOT EXISTS reminder_error TEXT NOT NULL DEFAULT ''`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS admin_users (
+      id BIGSERIAL PRIMARY KEY,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS admin_sessions (
+      id BIGSERIAL PRIMARY KEY,
+      user_id BIGINT NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE,
+      token_hash TEXT NOT NULL UNIQUE,
+      expires_at TIMESTAMPTZ NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS admin_password_resets (
+      id BIGSERIAL PRIMARY KEY,
+      user_id BIGINT NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE,
+      code_hash TEXT NOT NULL,
+      expires_at TIMESTAMPTZ NOT NULL,
+      used_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`;
   schemaReady = true;
 }
 
@@ -86,17 +111,30 @@ async function db(res) {
   return sql;
 }
 
-function requireAdmin(req, res) {
-  const token = process.env.ADMIN_TOKEN;
-  if (!token) {
-    res.status(503).json({ error: 'Admin token is not configured' });
-    return false;
-  }
-  if (req.headers['x-admin-token'] !== token) {
-    res.status(401).json({ error: 'Admin token is required' });
-    return false;
-  }
-  return true;
+function hashToken(token) {
+  return crypto.createHash('sha256').update(String(token || '')).digest('hex');
+}
+
+async function getAdminSession(sql, req) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  if (!token) return null;
+  const rows = await sql`
+    SELECT admin_sessions.id, admin_users.id AS user_id, admin_users.email
+    FROM admin_sessions
+    JOIN admin_users ON admin_users.id = admin_sessions.user_id
+    WHERE admin_sessions.token_hash = ${hashToken(token)} AND admin_sessions.expires_at > NOW()
+    LIMIT 1`;
+  return rows.length ? rows[0] : null;
+}
+
+async function requireAdmin(sql, req, res) {
+  const setupToken = process.env.ADMIN_TOKEN;
+  if (setupToken && req.headers['x-admin-token'] === setupToken) return true;
+  const session = await getAdminSession(sql, req);
+  if (session) return true;
+  res.status(401).json({ error: 'Admin login is required' });
+  return false;
 }
 
 function productFromRow(row) {
@@ -114,4 +152,4 @@ function productFromRow(row) {
   };
 }
 
-module.exports = { db, requireAdmin, productFromRow };
+module.exports = { db, requireAdmin, getAdminSession, hashToken, productFromRow };

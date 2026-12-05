@@ -24,13 +24,13 @@ module.exports = async (req, res) => {
   if (!sql) return;
   try {
     if (req.method === 'GET') {
-      if (!requireAdmin(req, res)) return;
+      if (!await requireAdmin(sql, req, res)) return;
       const rows = await sql`SELECT * FROM orders ORDER BY created_at DESC LIMIT 200`;
       res.status(200).json({ orders: rows.map(row => ({ id: row.id, createdAt: row.created_at, items: row.items || [], subtotal: Number(row.subtotal), discount: Number(row.discount), total: Number(row.total), customer: row.customer || {}, status: row.status })) });
       return;
     }
     if (req.method === 'PATCH') {
-      if (!requireAdmin(req, res)) return;
+      if (!await requireAdmin(sql, req, res)) return;
       const body = req.body || {};
       const id = String(body.id || '').trim();
       const status = String(body.status || '').trim();

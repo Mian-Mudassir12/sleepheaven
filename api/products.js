@@ -31,7 +31,7 @@ module.exports = async (req, res) => {
       res.status(200).json({ products: rows.map(productFromRow) });
       return;
     }
-    if (!requireAdmin(req, res)) return;
+    if (!await requireAdmin(sql, req, res)) return;
     if (req.method === 'POST') {
       const body = req.body || {};
       const products = Array.isArray(body.products) ? body.products : [body.product || body];

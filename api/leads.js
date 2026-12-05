@@ -6,7 +6,7 @@ module.exports = async (req, res) => {
   if (!sql) return;
   try {
     if (req.method === 'GET') {
-      if (!requireAdmin(req, res)) return;
+      if (!await requireAdmin(sql, req, res)) return;
       const leads = await sql`SELECT * FROM leads ORDER BY created_at DESC LIMIT 200`;
       const carts = await sql`SELECT * FROM cart_events ORDER BY created_at DESC LIMIT 200`;
       res.status(200).json({

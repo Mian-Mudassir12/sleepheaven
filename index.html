@@ -47,7 +47,6 @@
       <a href="#mostloved">COLLECTION</a>
       <a href="#about">ABOUT</a>
       <a href="#contact">CONTACT</a>
-      <a href="#" data-admin-open>ADMIN</a>
     </nav>
     <div class="headerActions">
       <!-- Search (UI only — wired to existing search input on scroll) -->
@@ -59,6 +58,10 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.4 1.1 4.3 2.4h.1C11.3 6.1 12.7 5 14.7 5c3.3 0 5.1 3.4 3.6 6.8C16.2 16.4 12 21 12 21z"/></svg>
         <span class="cartBadge favBadge" id="favCount" hidden>0</span>
       </button>
+      <!-- Admin -->
+      <a class="iconBtn adminIconBtn" href="admin.html" aria-label="Admin login">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.4-4 4.4-6 8-6s6.6 2 8 6"/></svg>
+      </a>
       <!-- Cart -->
       <button class="iconBtn cartIconBtn" id="cartButton" type="button" aria-label="Open cart">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
@@ -303,7 +306,6 @@
       <a href="#about">ABOUT</a>
       <a href="#contact">CONTACT</a>
       <a href="https://www.instagram.com/sleephaven.ca/">INSTAGRAM</a>
-      <a href="#" data-admin-open>ADMIN</a>
     </nav>
   </div>
   <div class="footerWordmark" aria-hidden="true">SLEEP HEAVEN</div>
@@ -390,25 +392,6 @@
   </div>
 </div>
 
-<div class="modalBack" id="adminLoginModal">
-  <div class="modal leadModal" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
-    <div class="drawerHead"><h2 id="adminLoginTitle">Admin login</h2><button class="closeButton" type="button" data-close-modal aria-label="Close admin login">×</button></div>
-    <div id="adminLoginBox">
-      <p>Enter the admin token saved in Vercel.</p>
-      <form id="adminLoginForm">
-        <div class="formGrid">
-          <label class="full">Admin token<input id="adminLoginToken" type="password" placeholder="Enter admin token"></label>
-        </div>
-        <p class="leadNotice" id="adminLoginNote"></p>
-        <button class="sendButton" type="submit">Login</button>
-      </form>
-    </div>
-    <div id="adminDashboardBox" hidden>
-      <iframe id="adminDashboardFrame" title="Sleep Heaven Admin" src="about:blank" style="width:100%;height:70vh;border:0;border-radius:12px;background:#f7f1e5"></iframe>
-    </div>
-  </div>
-</div>
-
 <!-- Fly-to-cart animation element -->
 <div class="flyDot" id="flyDot" aria-hidden="true"></div>
 
@@ -418,37 +401,5 @@
 <script src="app.js"></script>
 <script src="motion.js"></script>
 <script src="extras.js"></script>
-<script>
-(function(){
-  var modal = document.getElementById('adminLoginModal');
-  var form = document.getElementById('adminLoginForm');
-  var tokenInput = document.getElementById('adminLoginToken');
-  var note = document.getElementById('adminLoginNote');
-  var loginBox = document.getElementById('adminLoginBox');
-  var dashboardBox = document.getElementById('adminDashboardBox');
-  var frame = document.getElementById('adminDashboardFrame');
-  function openAdmin(){
-    var token = '';
-    try { token = sessionStorage.getItem('sleepHeavenAdminToken') || ''; } catch(error) {}
-    if(token){ showDashboard(); }
-    modal.classList.add('open');
-  }
-  function showDashboard(){
-    loginBox.hidden = true;
-    dashboardBox.hidden = false;
-    frame.src = 'admin.html';
-  }
-  document.querySelectorAll('[data-admin-open]').forEach(function(link){
-    link.addEventListener('click', function(event){ event.preventDefault(); openAdmin(); });
-  });
-  form.addEventListener('submit', function(event){
-    event.preventDefault();
-    var token = tokenInput.value.trim();
-    if(!token){ note.textContent = 'Enter the admin token.'; return; }
-    try { sessionStorage.setItem('sleepHeavenAdminToken', token); } catch(error) {}
-    showDashboard();
-  });
-})();
-</script>
 </body>
 </html>
