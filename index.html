@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sleep Heaven Furniture Canada</title>
 <meta name="description" content="Sleep Heaven mattresses, bed frames, box springs and furniture in Canada with free GTA delivery today from 6PM to 10PM.">
+<meta property="og:title" content="Sleep Heaven Furniture Canada">
+<meta property="og:description" content="Mattresses, bed frames, box springs and furniture in Canada with free GTA delivery.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/Mian-Mudassir12/sleepheaven@ui-merge/images/hero-queen-mattress.webp">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"Sleep Heaven","url":"https://mian-mudassir12.github.io/sleepheaven/","sameAs":["https://www.instagram.com/sleephaven.ca/"],"areaServed":"Canada","currenciesAccepted":"CAD"}</script>
+<!-- Icons / theme -->
+<meta name="theme-color" content="#1F3A2B">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="site.webmanifest">
 <!-- Fonts: Anton (headings) + Space Mono (labels/prices) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +24,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" defer></script>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="extras.css">
 </head>
 <body>
 
@@ -21,8 +32,6 @@
 <a class="skipLink" href="#products">Skip to products</a>
 
 <!-- ░░ CUSTOM CURSOR ░░ -->
-<div class="cursor" id="cursor" aria-hidden="true"></div>
-<div class="cursorRing" id="cursorRing" aria-hidden="true"><span>+</span></div>
 
 <!-- ════════════════════════════════════════
      HEADER
@@ -43,6 +52,11 @@
       <!-- Search (UI only — wired to existing search input on scroll) -->
       <button class="iconBtn" id="headerSearch" aria-label="Search products" type="button">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <!-- Favourites -->
+      <button class="iconBtn favIconBtn" id="favButton" type="button" aria-label="Open favourites">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.4 1.1 4.3 2.4h.1C11.3 6.1 12.7 5 14.7 5c3.3 0 5.1 3.4 3.6 6.8C16.2 16.4 12 21 12 21z"/></svg>
+        <span class="cartBadge favBadge" id="favCount" hidden>0</span>
       </button>
       <!-- Cart -->
       <button class="iconBtn cartIconBtn" id="cartButton" type="button" aria-label="Open cart">
@@ -128,7 +142,7 @@
 ════════════════════════════════════════ -->
 <section class="mostLovedSection" id="mostloved" aria-labelledby="mostLovedHeading">
   <div class="mostLovedHead">
-    <h2 class="sectionCondensed" id="mostLovedHeading">EXPLORE<br>MOST-LOVED<br>PIECES</h2>
+    <h2 class="sectionCondensed" id="mostLovedHeading">EXPLORE<br>FEATURED<br>PIECES</h2>
     <a class="textCta" href="#products">
       VIEW ALL
       <span class="ctaArrow" aria-hidden="true">↗</span>
@@ -159,10 +173,10 @@
      TESTIMONIALS
 ════════════════════════════════════════ -->
 <section class="testimonialSection" id="reviews" aria-labelledby="testimonialsHeading">
-  <h2 class="sectionCondensed centeredHeading" id="testimonialsHeading">LOVED PIECES,<br>TRUSTED BY<br>HAPPY HOMES</h2>
+  <h2 class="sectionCondensed centeredHeading" id="testimonialsHeading">WHAT YOU CAN<br>COUNT ON,<br>EVERY ORDER</h2>
 
   <!-- Small rotated cards -->
-  <div class="testimonialCards" id="testimonialCards" aria-label="Customer reviews">
+  <div class="testimonialCards" id="testimonialCards" aria-label="Our promises">
     <!-- JS populates from SH_TESTIMONIALS -->
   </div>
 
@@ -350,12 +364,14 @@
 <div class="modalBack" id="leadModal">
   <div class="modal leadModal" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="leadTitle">
     <div class="drawerHead"><h2 id="leadTitle">Welcome to Sleep Heaven</h2><button class="closeButton" type="button" id="leadClose" aria-label="Close welcome form">×</button></div>
-    <p>Share your name and WhatsApp number for faster order help. This step is optional.</p>
+    <p>Share your name and WhatsApp number or email for faster order help. This step is optional.</p>
     <form id="leadForm">
       <div class="formGrid">
         <label>Your name<input name="leadName" autocomplete="name"></label>
-        <label>WhatsApp number<input name="leadPhone" autocomplete="tel"></label>
+        <label>WhatsApp number<input name="leadPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 416 555 0100"></label>
+        <label>Email (optional)<input name="leadEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
       </div>
+      <p class="leadNotice">This step is optional. Your details stay in this browser visit and help fill checkout.</p>
       <button class="sendButton" type="submit">Continue</button>
       <button class="skipButton" type="button" id="leadSkip">Skip for now</button>
     </form>
@@ -371,20 +387,6 @@
   </div>
 </div>
 
-<!-- Help panel -->
-<button class="helpButton" id="helpButton" type="button">Help</button>
-<div class="helpPanel" id="helpPanel">
-  <h3>Sleep Heaven Assistant</h3>
-  <p class="helpStatus">Online. Replies instantly.</p>
-  <div class="quickRow">
-    <button class="quickButton" type="button" data-help="Mattresses">Mattresses</button>
-    <button class="quickButton" type="button" data-help="Prices">Prices</button>
-    <button class="quickButton" type="button" data-help="Delivery">Delivery</button>
-    <button class="quickButton" type="button" data-help="How to order">How to order</button>
-  </div>
-  <div class="helpAnswer" id="helpAnswer">Choose a topic.</div>
-</div>
-
 <!-- Fly-to-cart animation element -->
 <div class="flyDot" id="flyDot" aria-hidden="true"></div>
 
@@ -393,5 +395,6 @@
 <script src="placeholders.js"></script>
 <script src="app.js"></script>
 <script src="motion.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>

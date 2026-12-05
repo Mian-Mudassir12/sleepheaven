@@ -1,0 +1,17 @@
+{
+  "name": "Sleep Heaven",
+  "short_name": "Sleep Heaven",
+  "description": "Mattresses, bed frames and box springs in Canada. Free GTA delivery.",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#ECE9DF",
+  "theme_color": "#1F3A2B",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

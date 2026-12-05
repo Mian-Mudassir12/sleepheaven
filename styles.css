@@ -34,7 +34,12 @@
 
 /* ── RESET ──────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+/* NOTE: no CSS 'scroll-behavior: smooth' here. Lenis does the smooth scrolling;
+   having both makes every Lenis scroll step animate again = very slow scroll. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
 body {
   font-family: var(--font-body);
   background: var(--cream);

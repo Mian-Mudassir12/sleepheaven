@@ -31,13 +31,35 @@
     /* ── Lenis smooth scroll ────────────────────── */
     var lenis;
     if (!reduced && typeof Lenis !== 'undefined') {
-      lenis = new Lenis({ lerp: 0.12 });
+      lenis = new Lenis({ lerp: 0.14, wheelMultiplier: 1.1 });
+      window.__lenis = lenis;
       // One single animation loop (GSAP's ticker drives Lenis)
       gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
       gsap.ticker.lagSmoothing(0);
       // Connect Lenis to ScrollTrigger
       lenis.on('scroll', ScrollTrigger.update);
     }
+
+    // Smooth-scroll helper (works with or without Lenis)
+    function scrollToEl(el, offset) {
+      if (!el) return;
+      if (lenis) lenis.scrollTo(el, { offset: offset || -72, duration: 1.1 });
+      else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // In-page links (#products, #about, ...) go through Lenis
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a) return;
+      var id = a.getAttribute('href');
+      if (!id || id.length < 2) return;
+      var target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      var tabTarget = window.SHTabs ? window.SHTabs.reveal(id) : null;   // catalogue tabs: open the right one first
+      scrollToEl(tabTarget || target);
+      history.replaceState(null, '', id);
+    });
 
     /* ═══════════════════════════════════════════════
        CUSTOM CURSOR
@@ -98,7 +120,8 @@
     var searchInput = document.getElementById('searchInput');
     if (headerSearchBtn && searchInput) {
       headerSearchBtn.addEventListener('click', function () {
-        searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (lenis) lenis.scrollTo(searchInput, { offset: -Math.round(window.innerHeight / 2) + 40, duration: 1 });
+        else searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
         setTimeout(function () { searchInput.focus(); }, 400);
       });
     }
@@ -229,7 +252,7 @@
           trigger: '#heroSection',
           start: 'top top',
           end: 'bottom top',
-          scrub: 1.2,
+          scrub: true,
           onUpdate: function (self) {
             gsap.set(heroWrap, { y: self.progress * -60 });
           }
@@ -439,8 +462,9 @@
     var lovedCards = document.getElementById('mostLovedCards');
 
     var lovedProducts = (typeof PRODUCTS !== 'undefined' ? PRODUCTS : [])
-      .filter(function (p) { return resolveImg(p); })
-      .slice(0, 3);
+      .filter(function (p) { return resolveImg(p); });
+    // show different products from "Latest arrivals" (which uses the first four)
+    lovedProducts = lovedProducts.length >= 7 ? lovedProducts.slice(4, 7) : lovedProducts.slice(0, 3);
 
     if (lovedCards && lovedProducts.length) {
       lovedProducts.forEach(function (product, i) {
@@ -455,7 +479,7 @@
         card.setAttribute('aria-label', product.name);
         card.innerHTML =
           '<div class="lovedCardImgWrap">' +
-            (i === 0 ? '<span class="lovedBestSeller">BEST SELLER</span>' : '') +
+            (i === 0 ? '<span class="lovedBestSeller">FEATURED</span>' : '') +
             '<img class="lovedCardImg" src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(product.name) + '" loading="lazy" decoding="async" width="460" height="600">' +
             '<div class="lovedCardOverlay" aria-hidden="true"></div>' +
             '<div class="lovedCardLabel">' +
@@ -467,7 +491,7 @@
         // Click scrolls to product grid with that product visible
         card.addEventListener('click', function () {
           var products = document.getElementById('products');
-          if (products) products.scrollIntoView({ behavior: 'smooth' });
+          if (products) scrollToEl(products);
         });
         card.addEventListener('keydown', function (e) {
           if (e.key === 'Enter') card.click();
@@ -732,7 +756,8 @@
 
     function updateBadgeCount() {
       if (!cartBadgeEl) return;
-      var count = typeof cart !== 'undefined' ? cart.reduce(function (s, x) { return s + x.quantity; }, 0) : 0;
+      // app.js owns the cart; it publishes the count on window.SHCartCount (the old code read a private variable and reset the badge to 0)
+      var count = typeof window.SHCartCount === 'number' ? window.SHCartCount : (parseInt(cartBadgeEl.textContent, 10) || 0);
       cartBadgeEl.textContent = count;
       // Keep the original cartButton text in sync
       var cb = document.getElementById('cartButton');
@@ -763,9 +788,11 @@
 
     /* ── Fly-to-cart animation ──────────────────── */
     var flyDot = document.getElementById('flyDot');
-    var cartIconBtn = document.querySelector('.cartIconBtn');
+    var cartIconBtn = document.getElementById('cartButton') || document.querySelector('.cartIconBtn');
 
     function flyToCart(srcEl) {
+      // Preferred: the product photo flies into the cart (extras.js)
+      if (window.SHFly && !reduced) { window.SHFly.cart(srcEl, bumpBadge); return; }
       if (!flyDot || !cartIconBtn || reduced) {
         bumpBadge(); return;
       }

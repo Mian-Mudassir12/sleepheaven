@@ -10,26 +10,29 @@
  * Keep them factual — these come from your real store policies.
  */
 
+/* These cards state real store policies only. They are NOT customer reviews.
+   When you have real customer reviews (with permission), replace them here:
+   { quote, name, role, city, avatar } and change the section heading in index.html. */
 const SH_TESTIMONIALS = [
   {
-    quote: "Incredible quality and delivery was right on time. The mattress is exactly what we needed for our new bedroom.",
-    name: "Sarah M.",
-    role: "Verified Buyer",
-    city: "Toronto, ON",
+    quote: "Free GTA delivery every evening from 6PM to 10PM. Shipping is available across Canada.",
+    name: "Delivery",
+    role: "Our promise",
+    city: "GTA & Canada-wide",
     avatar: ""
   },
   {
-    quote: "Best price in the GTA. The bed frame arrived the same evening and setup was straightforward. Highly recommend!",
-    name: "James K.",
-    role: "Verified Buyer",
-    city: "Mississauga, ON",
+    quote: "Order on WhatsApp in a few taps. No account needed, and we confirm your delivery slot with you.",
+    name: "Easy ordering",
+    role: "Our promise",
+    city: "No account needed",
     avatar: ""
   },
   {
-    quote: "Smooth WhatsApp ordering experience. Sleep Heaven confirmed my slot within minutes. Will shop again.",
-    name: "Priya T.",
-    role: "Verified Buyer",
-    city: "Brampton, ON",
+    quote: "Every item is brand new and sealed, with clear CAD pricing and the option to make an offer.",
+    name: "Quality & price",
+    role: "Our promise",
+    city: "Brand new & sealed",
     avatar: ""
   }
 ];
@@ -40,6 +43,8 @@ const SH_MARQUEE_CLAIMS = [
   "All items brand new & sealed",
   "Clear CAD pricing on every product",
   "WhatsApp ordering — no account needed",
-  "Make an offer on any product",
-  "5% discount on abandoned carts"
+  "Make an offer on any product"
 ];
+
+/* Cart reminders: paste your Make / n8n / Supabase webhook URL to send WhatsApp or email reminders after 10 minutes. */
+window.SH_CONFIG = window.SH_CONFIG || { reminderWebhook: "" };
