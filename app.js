@@ -339,6 +339,28 @@ if (typeof document !== 'undefined') {
   function markCartChanged() {
     lastCartChangeAt = Date.now();
     orderPlaced = false;
+    sendCartEvent();
+  }
+
+  let lastCartEventAt = 0;
+  function currentLead() {
+    try {
+      const raw = sessionStorage.getItem('sleepHeavenLead');
+      if (raw) return JSON.parse(raw);
+      const leads = JSON.parse(localStorage.getItem('sleepHeavenLeads') || '[]');
+      return leads.length ? leads[leads.length - 1] : null;
+    } catch (error) { return null; }
+  }
+  function postJson(path, body) {
+    try { fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch (error) {}
+  }
+  function sendCartEvent() {
+    const lead = currentLead();
+    if (!lead || !lead.consent || (!lead.phone && !lead.email)) return;
+    const now = Date.now();
+    if (now - lastCartEventAt < 30000) return;
+    lastCartEventAt = now;
+    postJson('/api/leads', { lead, cart: { items: cart.map(item => ({ ...item })), subtotal: SleepHeavenPreview.calculateSubtotal(cart) } });
   }
 
   function renderTotals() {
@@ -484,6 +506,7 @@ if (typeof document !== 'undefined') {
     const lead = { name: String(data.get('leadName') || '').trim(), phone: String(data.get('leadPhone') || '').trim(), email: String(data.get('leadEmail') || '').trim(), consent: data.get('leadConsent') === 'on', createdAt: new Date().toISOString() };
     try { sessionStorage.setItem('sleepHeavenLead', JSON.stringify(lead)); } catch (error) {}
     try { const leads = JSON.parse(localStorage.getItem('sleepHeavenLeads') || '[]'); leads.push(lead); localStorage.setItem('sleepHeavenLeads', JSON.stringify(leads.slice(-100))); } catch (error) {}
+    postJson('/api/leads', { lead, cart: { items: cart.map(item => ({ ...item })), subtotal: SleepHeavenPreview.calculateSubtotal(cart) } });
     document.dispatchEvent(new CustomEvent('sh:lead', { detail: lead }));
     prefillCheckoutFromLead();
     closeLead();
@@ -591,6 +614,7 @@ if (typeof document !== 'undefined') {
     orderPlaced = true;
     const orderRecord = { id: 'SH' + Date.now(), createdAt: new Date().toISOString(), items: cart.map(item => ({ ...item })), subtotal: SleepHeavenPreview.calculateSubtotal(cart), discount: SleepHeavenPreview.calculateDiscount(cart, discountApplied), total: SleepHeavenPreview.calculateTotal(cart, discountApplied), customer: form };
     try { const orders = JSON.parse(localStorage.getItem('sleepHeavenOrders') || '[]'); orders.push(orderRecord); localStorage.setItem('sleepHeavenOrders', JSON.stringify(orders.slice(-100))); } catch (error) {}
+    postJson('/api/orders', orderRecord);
     document.dispatchEvent(new CustomEvent('sh:order', { detail: { items: cart.map(item => ({ ...item })), phone: form.phone, email: form.email, order: orderRecord } }));
     window.open(SleepHeavenPreview.whatsappUrl(SleepHeavenPreview.buildOrderMessage(cart, form, discountApplied)), '_blank');
   });

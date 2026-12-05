@@ -22,11 +22,21 @@ main{max-width:1180px;margin:0 auto;padding:18px}.stats{display:grid;grid-templa
 <p>Products, orders and leads in one place.</p>
 </header>
 <main>
-<div class="notice">This dashboard saves product changes in this browser. Live website changes need a backend database or an exported product file push. Orders from customer phones need a backend database to appear here.</div>
+<div class="notice">Enter the admin token to use Neon. Without the token, this dashboard saves product changes in this browser.</div>
 <section class="stats">
 <div class="stat"><strong id="productCount">0</strong>Products</div>
 <div class="stat"><strong id="orderCount">0</strong>Orders in this browser</div>
 <div class="stat"><strong id="leadCount">0</strong>Leads in this browser</div>
+</section>
+<section class="panel">
+<h2>Neon backend</h2>
+<label>Admin token<input id="adminToken" type="password" placeholder="Enter admin token"></label>
+<div class="row">
+<button type="button" id="loadNeon">Load from Neon</button>
+<button type="button" class="gold" id="saveCatalogueNeon">Save catalogue to Neon</button>
+<button type="button" class="secondary" id="refreshBackend">Refresh orders and leads</button>
+</div>
+<p class="muted" id="backendNote">Neon is ready after DATABASE_URL and ADMIN_TOKEN are saved in Vercel.</p>
 </section>
 <div class="tabs">
 <button type="button" data-tab="productsTab">Products</button>
@@ -106,6 +116,60 @@ function renderStats(){
   document.getElementById('productCount').textContent = products.length;
   document.getElementById('orderCount').textContent = orders.length;
   document.getElementById('leadCount').textContent = leads.length;
+}
+function adminHeaders(){ const token = document.getElementById('adminToken').value.trim(); return token ? { 'Content-Type': 'application/json', 'x-admin-token': token } : { 'Content-Type': 'application/json' }; }
+function backendNote(text){ document.getElementById('backendNote').textContent = text; }
+async function loadFromNeon(){
+  try {
+    const response = await fetch('/api/products');
+    const data = await response.json();
+    if(!response.ok) throw new Error(data.error || 'Neon load failed');
+    if(data.products && data.products.length){ products = data.products; localStorage.setItem('sleepHeavenAdminProducts', JSON.stringify(products)); backendNote('Loaded ' + products.length + ' products from Neon.'); }
+    else backendNote('Neon has no products yet. Use Save catalogue to Neon.');
+    render();
+  } catch(error) { backendNote('Neon load failed. Check Vercel DATABASE_URL and redeploy.'); }
+}
+async function saveProductToNeon(product){
+  const token = document.getElementById('adminToken').value.trim();
+  if(!token) return;
+  try {
+    const response = await fetch('/api/products', { method: 'POST', headers: adminHeaders(), body: JSON.stringify({ product }) });
+    const data = await response.json();
+    if(!response.ok) throw new Error(data.error || 'Neon save failed');
+    backendNote('Product saved to Neon.');
+  } catch(error) { backendNote('Product saved in this browser. Neon save failed.'); }
+}
+async function deleteProductFromNeon(id){
+  const token = document.getElementById('adminToken').value.trim();
+  if(!token) return;
+  try { await fetch('/api/products?id=' + encodeURIComponent(id), { method: 'DELETE', headers: adminHeaders() }); backendNote('Product deleted from Neon.'); } catch(error) { backendNote('Product deleted in this browser. Neon delete failed.'); }
+}
+async function saveCatalogueToNeon(){
+  const token = document.getElementById('adminToken').value.trim();
+  if(!token){ backendNote('Enter the admin token first.'); return; }
+  try {
+    for(let index = 0; index < products.length; index += 100){
+      const chunk = products.slice(index, index + 100);
+      const response = await fetch('/api/products', { method: 'POST', headers: adminHeaders(), body: JSON.stringify({ products: chunk }) });
+      const data = await response.json();
+      if(!response.ok) throw new Error(data.error || 'Neon save failed');
+      backendNote('Saved ' + Math.min(index + 100, products.length) + ' of ' + products.length + ' products to Neon.');
+    }
+  } catch(error) { backendNote('Catalogue save to Neon failed. Check Vercel values and redeploy.'); }
+}
+async function loadBackendOrdersAndLeads(){
+  const token = document.getElementById('adminToken').value.trim();
+  if(!token){ renderOrders(); renderLeads(); return; }
+  try {
+    const orderResponse = await fetch('/api/orders', { headers: adminHeaders() });
+    const orderData = await orderResponse.json();
+    if(orderResponse.ok && orderData.orders) localStorage.setItem('sleepHeavenOrders', JSON.stringify(orderData.orders.slice().reverse()));
+    const leadResponse = await fetch('/api/leads', { headers: adminHeaders() });
+    const leadData = await leadResponse.json();
+    if(leadResponse.ok && leadData.leads) localStorage.setItem('sleepHeavenLeads', JSON.stringify(leadData.leads.slice().reverse()));
+    backendNote('Orders and leads refreshed from Neon.');
+  } catch(error) { backendNote('Orders and leads refresh failed.'); }
+  render();
 }
 function renderFilters(){
   const select = document.getElementById('categoryFilter');
@@ -188,13 +252,15 @@ document.getElementById('productForm').addEventListener('submit', event => {
   else { product.variants = [{ label, price }]; }
   if(!existing) products.unshift(product);
   selectedId = product.id;
-  saveDraft('Product saved in this browser.');
+  saveDraft('Product saved in this browser.'); saveProductToNeon(product);
 });
 document.getElementById('deleteProduct').addEventListener('click', () => {
   if(!selectedId) return;
+  const deletedId = selectedId;
   products = products.filter(item => item.id !== selectedId);
   clearForm();
   saveDraft('Product deleted in this browser.');
+  deleteProductFromNeon(deletedId);
 });
 document.getElementById('exportProducts').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(products, null, 2)], { type: 'application/json' });
@@ -211,6 +277,9 @@ document.getElementById('resetDraft').addEventListener('click', () => {
   render();
   document.getElementById('saveNote').textContent = 'Draft reset to catalogue products.';
 });
+document.getElementById('loadNeon').addEventListener('click', loadFromNeon);
+document.getElementById('saveCatalogueNeon').addEventListener('click', saveCatalogueToNeon);
+document.getElementById('refreshBackend').addEventListener('click', loadBackendOrdersAndLeads);
 render();
 </script>
 </body>
