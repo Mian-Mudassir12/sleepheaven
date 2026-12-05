@@ -53,12 +53,16 @@ async function ensureSchema(sql) {
       consent BOOLEAN NOT NULL DEFAULT FALSE,
       items JSONB NOT NULL DEFAULT '[]'::jsonb,
       subtotal NUMERIC NOT NULL DEFAULT 0,
-      discount_percent INTEGER NOT NULL DEFAULT 10,
+      discount_percent INTEGER NOT NULL DEFAULT 0,
+      discount_amount NUMERIC NOT NULL DEFAULT 10,
+      reason TEXT NOT NULL DEFAULT 'cart',
       reminder_due_at TIMESTAMPTZ NOT NULL DEFAULT NOW() + INTERVAL '10 minutes',
       clear_due_at TIMESTAMPTZ NOT NULL DEFAULT NOW() + INTERVAL '20 minutes',
       reminder_sent_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`;
+  await sql`ALTER TABLE cart_events ADD COLUMN IF NOT EXISTS discount_amount NUMERIC NOT NULL DEFAULT 10`;
+  await sql`ALTER TABLE cart_events ADD COLUMN IF NOT EXISTS reason TEXT NOT NULL DEFAULT 'cart'`;
   schemaReady = true;
 }
 

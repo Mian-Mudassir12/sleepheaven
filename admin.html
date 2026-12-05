@@ -167,6 +167,7 @@ async function loadBackendOrdersAndLeads(){
     const leadResponse = await fetch('/api/leads', { headers: adminHeaders() });
     const leadData = await leadResponse.json();
     if(leadResponse.ok && leadData.leads) localStorage.setItem('sleepHeavenLeads', JSON.stringify(leadData.leads.slice().reverse()));
+    if(leadResponse.ok && leadData.carts) localStorage.setItem('sleepHeavenCartEvents', JSON.stringify(leadData.carts.map(cart => ({ lead: { name: cart.name, phone: cart.phone, email: cart.email, consent: cart.consent }, reason: cart.reason, cart: { items: cart.items, subtotal: cart.subtotal, discountAmount: cart.discountAmount }, createdAt: cart.createdAt })).slice().reverse()));
     backendNote('Orders and leads refreshed from Neon.');
   } catch(error) { backendNote('Orders and leads refresh failed.'); }
   render();
@@ -215,9 +216,23 @@ function renderOrders(){
     return '<div class="order"><strong>' + esc(order.id) + '</strong><div class="muted">' + esc(order.createdAt) + '</div><p>' + esc(customer.firstName) + ' ' + esc(customer.lastName) + '<br>' + esc(customer.phone) + '<br>' + esc(customer.email) + '<br>' + esc(customer.city) + '</p><p>' + items + '</p><strong>Total: ' + money(order.total) + '</strong></div>';
   }).join('') || '<p class="muted">No orders in this browser yet.</p>';
 }
+function whatsappDiscountLink(phone){
+  const digits = String(phone || '').replace(/[^0-9]/g, '');
+  if(!digits) return '';
+  const text = encodeURIComponent('Hello. Sleep Heaven has a 10 CAD discount for you. Complete your order and mention this discount.');
+  return 'https://wa.me/' + digits + '?text=' + text;
+}
 function renderLeads(){
   const leads = JSON.parse(localStorage.getItem('sleepHeavenLeads') || '[]').slice().reverse();
-  document.getElementById('leadsList').innerHTML = leads.map(lead => '<div class="order"><strong>' + esc(lead.name || 'No name') + '</strong><div class="muted">' + esc(lead.createdAt || '') + '</div><p>' + esc(lead.phone) + '<br>' + esc(lead.email) + '<br>Cart reminders: ' + (lead.consent ? 'Yes' : 'No') + '</p></div>').join('') || '<p class="muted">No leads in this browser yet.</p>';
+  const carts = JSON.parse(localStorage.getItem('sleepHeavenCartEvents') || '[]').slice().reverse();
+  const leadHtml = leads.map(lead => '<div class="order"><strong>' + esc(lead.name || 'No name') + '</strong><div class="muted">' + esc(lead.createdAt || '') + '</div><p>' + esc(lead.phone) + '<br>' + esc(lead.email) + '<br>Cart reminders: ' + (lead.consent ? 'Yes' : 'No') + '</p></div>').join('') || '<p class="muted">No leads in this browser yet.</p>';
+  const cartHtml = carts.map(event => {
+    const lead = event.lead || event;
+    const items = ((event.cart && event.cart.items) || event.items || []).map(item => esc(item.name) + ' · ' + esc(item.variant)).join('<br>');
+    const link = whatsappDiscountLink(lead.phone);
+    return '<div class="order"><strong>Cart reminder</strong><div class="muted">' + esc(event.createdAt || '') + ' · ' + esc(event.reason || 'cart') + '</div><p>' + esc(lead.name || '') + '<br>' + esc(lead.phone || '') + '<br>' + esc(lead.email || '') + '</p><p>' + items + '</p><p>Discount: 10 CAD</p>' + (link ? '<a href="' + link + '" target="_blank" rel="noopener"><button type="button">Send WhatsApp discount</button></a>' : '') + '</div>';
+  }).join('') || '<p class="muted">No cart reminders in this browser yet.</p>';
+  document.getElementById('leadsList').innerHTML = '<h3>Cart reminders</h3>' + cartHtml + '<h3>Leads</h3>' + leadHtml;
 }
 function render(){ renderStats(); renderProducts(); renderOrders(); renderLeads(); }
 document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => {

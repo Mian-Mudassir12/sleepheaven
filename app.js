@@ -2,7 +2,7 @@ const SleepHeavenPreview = (() => {
   const WHATSAPP_NUMBER = '923700572988';
   const ABANDONED_DELAY_MS = 10 * 60 * 1000;
   const PAGE_SIZE = 12;
-  const DISCOUNT_RATE = 0.10; // 10 percent abandoned cart offer
+  const DISCOUNT_AMOUNT = 10; // 10 CAD abandoned cart offer
   const CART_CLEAR_MS = 20 * 60 * 1000;
   const CORE_COMPLETE_CATEGORIES = ['Featured basic range', 'Mattresses', 'Bed Frames', 'Box Springs'];
   const money = value => '$' + Number(value).toLocaleString('en-CA', { minimumFractionDigits: Number.isInteger(Number(value)) ? 0 : 2, maximumFractionDigits: 2 }) + ' CAD';
@@ -43,7 +43,7 @@ const SleepHeavenPreview = (() => {
 
   function calculateDiscount(cart, discountApplied) {
     if (!discountApplied) return 0;
-    return Math.round(calculateSubtotal(cart) * DISCOUNT_RATE * 100) / 100;
+    return Math.min(DISCOUNT_AMOUNT, calculateSubtotal(cart));
   }
 
   function calculateTotal(cart, discountApplied) {
@@ -77,7 +77,7 @@ const SleepHeavenPreview = (() => {
     });
     lines.push('', 'Subtotal: ' + money(calculateSubtotal(cart)));
     if (discountApplied && calculateDiscount(cart, true) > 0) {
-      lines.push('Discount 10 percent: ' + money(calculateDiscount(cart, true)));
+      lines.push('Discount 10 CAD: ' + money(calculateDiscount(cart, true)));
       lines.push('Total: ' + money(calculateTotal(cart, true)));
     }
     lines.push('', 'Customer details:');
@@ -354,13 +354,17 @@ if (typeof document !== 'undefined') {
   function postJson(path, body) {
     try { fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch (error) {}
   }
-  function sendCartEvent() {
+  function sendCartEvent(reason, removedItem) {
     const lead = currentLead();
     if (!lead || !lead.consent || (!lead.phone && !lead.email)) return;
     const now = Date.now();
-    if (now - lastCartEventAt < 30000) return;
+    const urgent = reason === 'removed' || reason === 'cleared' || reason === 'expired';
+    if (!urgent && now - lastCartEventAt < 30000) return;
     lastCartEventAt = now;
-    postJson('/api/leads', { lead, cart: { items: cart.map(item => ({ ...item })), subtotal: SleepHeavenPreview.calculateSubtotal(cart) } });
+    const items = cart.length ? cart.map(item => ({ ...item })) : (removedItem ? [{ ...removedItem }] : []);
+    const event = { lead, reason: reason || 'cart', removedItem: removedItem || null, cart: { items, subtotal: SleepHeavenPreview.calculateSubtotal(items), discountAmount: 10 }, sendReminder: urgent || reason === 'cart' };
+    try { const events = JSON.parse(localStorage.getItem('sleepHeavenCartEvents') || '[]'); events.push({ ...event, createdAt: new Date().toISOString() }); localStorage.setItem('sleepHeavenCartEvents', JSON.stringify(events.slice(-100))); } catch (error) {}
+    postJson('/api/leads', event);
   }
 
   function renderTotals() {
@@ -373,7 +377,7 @@ if (typeof document !== 'undefined') {
     if (discountApplied && discount > 0) {
       discountBox.hidden = false;
       totalBox.hidden = false;
-      discountBox.textContent = 'Discount 10 percent: ' + SleepHeavenPreview.money(discount);
+      discountBox.textContent = 'Discount 10 CAD: ' + SleepHeavenPreview.money(discount);
       totalBox.textContent = 'Total: ' + SleepHeavenPreview.money(total);
     } else {
       discountBox.hidden = true;
@@ -383,7 +387,7 @@ if (typeof document !== 'undefined') {
     }
     const summary = document.getElementById('checkoutSummary');
     if (summary) {
-      summary.innerHTML = '<p>Subtotal: ' + SleepHeavenPreview.money(subtotal) + '</p>' + (discountApplied && discount > 0 ? '<p>Discount 10 percent: ' + SleepHeavenPreview.money(discount) + '</p><p>Total: ' + SleepHeavenPreview.money(total) + '</p>' : '');
+      summary.innerHTML = '<p>Subtotal: ' + SleepHeavenPreview.money(subtotal) + '</p>' + (discountApplied && discount > 0 ? '<p>Discount 10 CAD: ' + SleepHeavenPreview.money(discount) + '</p><p>Total: ' + SleepHeavenPreview.money(total) + '</p>' : '');
     }
   }
 
@@ -414,7 +418,7 @@ if (typeof document !== 'undefined') {
     renderTotals();
     cartItems.querySelectorAll('[data-cart-minus]').forEach(button => button.addEventListener('click', () => { const item = cart[Number(button.dataset.cartMinus)]; const next = Math.max(1, item.quantity - 1); if (next !== item.quantity) { item.quantity = next; markCartChanged(); } renderCart(); }));
     cartItems.querySelectorAll('[data-cart-plus]').forEach(button => button.addEventListener('click', () => { cart[Number(button.dataset.cartPlus)].quantity += 1; markCartChanged(); renderCart(); }));
-    cartItems.querySelectorAll('[data-cart-remove]').forEach(button => button.addEventListener('click', () => { const removed = cart.splice(Number(button.dataset.cartRemove), 1)[0]; lastRemovedItem = removed; lastRemovedAt = Date.now(); markCartChanged(); renderCart(); }));
+    cartItems.querySelectorAll('[data-cart-remove]').forEach(button => button.addEventListener('click', () => { const removed = cart.splice(Number(button.dataset.cartRemove), 1)[0]; lastRemovedItem = removed; lastRemovedAt = Date.now(); markCartChanged(); sendCartEvent(cart.length ? 'removed' : 'cleared', removed); renderCart(); }));
     announceCart();
   }
 
@@ -506,7 +510,7 @@ if (typeof document !== 'undefined') {
     const lead = { name: String(data.get('leadName') || '').trim(), phone: String(data.get('leadPhone') || '').trim(), email: String(data.get('leadEmail') || '').trim(), consent: data.get('leadConsent') === 'on', createdAt: new Date().toISOString() };
     try { sessionStorage.setItem('sleepHeavenLead', JSON.stringify(lead)); } catch (error) {}
     try { const leads = JSON.parse(localStorage.getItem('sleepHeavenLeads') || '[]'); leads.push(lead); localStorage.setItem('sleepHeavenLeads', JSON.stringify(leads.slice(-100))); } catch (error) {}
-    postJson('/api/leads', { lead, cart: { items: cart.map(item => ({ ...item })), subtotal: SleepHeavenPreview.calculateSubtotal(cart) } });
+    postJson('/api/leads', { lead, reason: 'lead', cart: { items: cart.map(item => ({ ...item })), subtotal: SleepHeavenPreview.calculateSubtotal(cart), discountAmount: 10 } });
     document.dispatchEvent(new CustomEvent('sh:lead', { detail: lead }));
     prefillCheckoutFromLead();
     closeLead();
@@ -520,6 +524,7 @@ if (typeof document !== 'undefined') {
   function clearExpiredCart() {
     if (orderPlaced || !lastCartChangeAt) return;
     if (SleepHeavenPreview.cartCount(cart) > 0 && Date.now() - lastCartChangeAt >= SleepHeavenPreview.CART_CLEAR_MS) {
+      sendCartEvent('expired');
       cart = [];
       discountApplied = false;
       lastRemovedItem = null;
@@ -536,9 +541,9 @@ if (typeof document !== 'undefined') {
     abandonedReason = result.reason;
     const message = document.getElementById('abandonedMessage');
     if (result.reason === 'removed' && lastRemovedItem) {
-      message.textContent = 'Hi, we noticed you removed ' + lastRemovedItem.name + ' from your cart. Add it back and complete your order now to get 10 percent off.';
+      message.textContent = 'Hi, we noticed you removed ' + lastRemovedItem.name + ' from your cart. Add it back and complete your order now to get 10 CAD off.';
     } else {
-      message.textContent = 'Hi, we noticed you left items in your cart. Complete your order now and get 10 percent off.';
+      message.textContent = 'Hi, we noticed you left items in your cart. Complete your order now and get 10 CAD off.';
     }
     openModal(abandonedModal);
   }

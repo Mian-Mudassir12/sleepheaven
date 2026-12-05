@@ -2,7 +2,7 @@
    SLEEP HEAVEN — extras.js
    1. Assistant chat (replaces the old "Help" button)
    2. Favourites drawer (hearts live in app.js cards)
-   3. Cart reminder engine (10 min -> 10% offer, optional webhook)
+   3. Cart reminder engine (10 min -> 10 CAD offer, optional webhook)
    No external libraries. Safe to load after app.js.
 ═══════════════════════════════════════════════════ */
 (function () {
@@ -13,7 +13,7 @@
     whatsapp: (typeof SleepHeavenPreview !== 'undefined' && SleepHeavenPreview.WHATSAPP_NUMBER) || '',
     instagram: '@sleephaven.ca',
     reminderDelayMs: 10 * 60 * 1000,
-    discountPercent: 10,
+    discountAmount: 10,
     reminderWebhook: ''          // Make / n8n / Supabase URL that sends the WhatsApp or email reminder
   }, window.SH_CONFIG || {});
 
@@ -464,7 +464,7 @@
       at: new Date(now).toISOString(),
       remindAt: new Date(now + CFG.reminderDelayMs).toISOString(),
       delayMinutes: Math.round(CFG.reminderDelayMs / 60000),
-      discountPercent: CFG.discountPercent,
+      discountAmount: CFG.discountAmount,
       currency: 'CAD',
       customer: {
         name: lead.name || '',
@@ -487,7 +487,7 @@
     } catch (e) {}
   }
 
-  // On page 10% popup (logic lives in app.js): add a WhatsApp button that sends the cart to the team.
+  // On page 10 CAD popup (logic lives in app.js): add a WhatsApp button that sends the cart to the team.
   var abModal = document.getElementById('abandonedModal');
   if (abModal && 'MutationObserver' in window) {
     new MutationObserver(function () {
@@ -507,7 +507,7 @@
   }
   function cartMessage() {
     var c = snapshot || lastCart;
-    var lines = ['Hello Sleep Heaven.', 'I left items in my cart and would like my ' + CFG.discountPercent + '% discount.'];
+    var lines = ['Hello Sleep Heaven.', 'I left items in my cart and would like my $10 CAD discount.'];
     if (c && c.items && c.items.length) {
       lines.push('', 'Cart:');
       c.items.forEach(function (i, n) {
